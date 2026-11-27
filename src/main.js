@@ -487,17 +487,32 @@ function evaluateClinicalPossibilities(patient, activeTab) {
           ]
         };
 
-      case 'atendimento':
+      case 'atendimento': {
+        // Detectar se há algum paciente na fila de triagem ou aguardando
+        let nextTriageName = '';
+        if (typeof window.localDB !== 'undefined' && window.localDB.getFullDB) {
+          try {
+            const db = window.localDB.getFullDB();
+            const encs = db.encounters || [];
+            const waiting = encs.find(e => e.status === 'Aguardando_Triagem' || (!e.manchesterColor && e.status !== 'Finalizado' && e.status !== 'Alta'));
+            if (waiting && waiting.patientName) nextTriageName = waiting.patientName;
+          } catch(_) {}
+        }
+        const triageLabel = nextTriageName ? `🩺 Iniciar Triagem (${nextTriageName.split(' ')[0]}) ➔` : '🩺 Iniciar Triagem de Paciente ➔';
+        const triageDesc = nextTriageName
+          ? `Receba <strong>${nextTriageName}</strong> na Sala de Triagem para aferição de sinais vitais (PA, FC, SpO2, Temp) e atribuição da cor Manchester.`
+          : 'Receba o próximo paciente na Sala de Triagem para aferição de sinais vitais (PA, FC, SpO2, Temp) e atribuição da cor de gravidade Manchester.';
+
         return {
           currentStage: 1,
           stageName: 'Triagem Manchester',
           orderWarning: null,
           primaryAction: {
             title: '🩺 Iniciar Triagem Manchester',
-            desc: 'Receba o próximo paciente na Sala de Triagem para aferição de sinais vitais (PA, FC, SpO2, Temp) e atribuição da cor de gravidade Manchester.',
-            btnText: '🩺 Iniciar Triagem de Paciente ➔',
+            desc: triageDesc,
+            btnText: triageLabel,
             btnBg: 'linear-gradient(135deg, #10b981, #059669)',
-            onClick: "window.openAttendanceTriage ? window.openAttendanceTriage() : window.switchTab('atendimento')",
+            onClick: nextTriageName ? `window.openAttendanceTriage('${nextTriageName.replace(/'/g, "\\'")}')` : "window.openAttendanceTriage ? window.openAttendanceTriage() : window.switchTab('atendimento')",
             icon: '🩺'
           },
           alternatives: [
@@ -506,6 +521,7 @@ function evaluateClinicalPossibilities(patient, activeTab) {
             { label: 'Consultórios Médicos', icon: '👨‍⚕️', onClick: "window.switchTab('consultorios')" }
           ]
         };
+      }
 
       case 'tv_panel':
         return {
@@ -4115,6 +4131,38 @@ window.openAttendanceTriage = function(patientName) {
     ? removeAccents 
     : (str => (str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase());
 
+  // 1. Se nenhum patientName foi passado pelo caller, tentar resolver automaticamente o paciente alvo:
+  //    Prioridade A: Paciente em foco no contexto assistencial ativo
+  //    Prioridade B: Paciente com ação pendente registrada no Guia de Fluxo
+  //    Prioridade C: Primeiro paciente na fila de "Aguardando Triagem"
+  //    Prioridade D: Paciente mais recente admitido na recepção que aguarda atendimento
+  if (!patientName || !String(patientName).trim()) {
+    const curCtx = (typeof window.getActivePatientContext === 'function') ? window.getActivePatientContext() : null;
+    if (curCtx && (curCtx.fullName || curCtx.patientName)) {
+      patientName = curCtx.fullName || curCtx.patientName;
+    } else if (window._SFG && window._SFG.pendingAction && window._SFG.pendingAction.targetPatientName) {
+      patientName = window._SFG.pendingAction.targetPatientName;
+    } else if (typeof window.localDB !== 'undefined' && window.localDB.getFullDB) {
+      try {
+        const db = window.localDB.getFullDB();
+        const encs = db.encounters || [];
+        // Busca o primeiro que aguarda triagem
+        const waitingTriage = encs.find(e => e.status === 'Aguardando_Triagem' || (!e.manchesterColor && e.status !== 'Finalizado' && e.status !== 'Alta'));
+        if (waitingTriage) {
+          patientName = waitingTriage.patientName;
+          found = waitingTriage;
+        } else if (encs.length > 0) {
+          // Último admitido não finalizado
+          const activeEnc = encs.slice().reverse().find(e => e.status !== 'Finalizado' && e.status !== 'Alta');
+          if (activeEnc) {
+            patientName = activeEnc.patientName;
+            found = activeEnc;
+          }
+        }
+      } catch(_) {}
+    }
+  }
+
   // --- Contexto do paciente ---
   if (patientName && typeof window.setActivePatientContext === 'function') {
     const curCtx = (typeof window.getActivePatientContext === 'function') ? window.getActivePatientContext() : null;
@@ -4184,13 +4232,24 @@ window.openAttendanceTriage = function(patientName) {
     if (!fallbackEncId) fallbackEncId = 'enc-' + Date.now();
   }
 
+  // Se mesmo após todas as buscas não encontramos um nome específico, busca o primeiro card em tela ou banco
+  if (!fallbackName) {
+    try {
+      const firstCard = document.querySelector('.patient-card-item');
+      if (firstCard) {
+        fallbackName = firstCard.getAttribute('data-patient-card-name') || firstCard.textContent.trim().split('\n')[0] || '';
+        fallbackEncId = firstCard.getAttribute('data-enc-id') || fallbackEncId;
+      }
+    } catch(_) {}
+  }
+
   // Tentativa instantânea no frame 0
   const tryOpenTriageInstantly = function() {
     if (fallbackEncId && typeof window.openTriageModal === 'function') {
       const triageModalEl = document.getElementById('triage-modal');
       const triageEncEl = document.getElementById('triage-encounter-id');
       if (triageModalEl && triageEncEl) {
-        window.openTriageModal(fallbackEncId, fallbackName);
+        window.openTriageModal(fallbackEncId, fallbackName || 'Paciente');
         return true;
       }
     }
@@ -4211,11 +4270,12 @@ window.openAttendanceTriage = function(patientName) {
 
       if (card) {
         const encId = card.getAttribute('data-enc-id') || fallbackEncId;
+        const cardPatName = card.getAttribute('data-patient-card-name') || fallbackName || patientName;
         if (encId && typeof window.openTriageModal === 'function') {
           const triageModalEl = document.getElementById('triage-modal');
           const triageEncEl = document.getElementById('triage-encounter-id');
           if (triageModalEl && triageEncEl) {
-            window.openTriageModal(encId, fallbackName);
+            window.openTriageModal(encId, cardPatName);
             return true;
           }
         }
@@ -4248,28 +4308,24 @@ window.openAttendanceTriage = function(patientName) {
     // Após tentativas sem localizar card, tenta abrir o modal diretamente como fallback
     if (tries >= 20) {
       clearInterval(checkInterval);
-      if (fallbackName) {
-        if (typeof window.openTriageModal === 'function') {
-          const triageModalEl = document.getElementById('triage-modal');
-          const triageEncEl = document.getElementById('triage-encounter-id');
-          if (triageModalEl && triageEncEl) {
-            window.openTriageModal(fallbackEncId, fallbackName);
-            return;
-          }
+      const effectiveName = fallbackName || patientName || 'Paciente em Atendimento';
+      if (typeof window.openTriageModal === 'function') {
+        const triageModalEl = document.getElementById('triage-modal');
+        const triageEncEl = document.getElementById('triage-encounter-id');
+        if (triageModalEl && triageEncEl) {
+          window.openTriageModal(fallbackEncId, effectiveName);
+          return;
         }
-        const inputEnc = document.getElementById('triage-encounter-id');
-        const inputName = document.getElementById('triage-patient-name');
-        const modal = document.getElementById('triage-modal');
-        if (inputEnc) inputEnc.value = fallbackEncId;
-        if (inputName) inputName.textContent = fallbackName;
-        if (typeof window.setActivePatientContext === 'function' && !isAlreadyTriaged) {
-          window.setActivePatientContext({ id: fallbackEncId, fullName: fallbackName, patientName: fallbackName, status: 'Aguardando_Triagem', currentStep: 2, room: 'Sala de Triagem' });
-        }
-        if (modal) modal.style.display = 'flex';
-      } else {
-        const modal = document.getElementById('triage-modal');
-        if (modal) modal.style.display = 'flex';
       }
+      const inputEnc = document.getElementById('triage-encounter-id');
+      const inputName = document.getElementById('triage-patient-name');
+      const modal = document.getElementById('triage-modal');
+      if (inputEnc) inputEnc.value = fallbackEncId;
+      if (inputName) inputName.textContent = effectiveName;
+      if (typeof window.setActivePatientContext === 'function' && !isAlreadyTriaged) {
+        window.setActivePatientContext({ id: fallbackEncId, fullName: effectiveName, patientName: effectiveName, status: 'Aguardando_Triagem', currentStep: 2, room: 'Sala de Triagem' });
+      }
+      if (modal) modal.style.display = 'flex';
     }
   }, 25);
 };

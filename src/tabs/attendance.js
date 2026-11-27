@@ -1171,6 +1171,24 @@ export function renderAttendanceTab(contentArea) {
       return;
     }
 
+    // Se o nome não foi informado ou veio vazio, tenta inferir do encontro ou do paciente ativo
+    if (!name || name === 'undefined' || name === 'null') {
+      try {
+        const fullDb = window.localDB ? window.localDB.getFullDB() : {};
+        const encList = fullDb.encounters || [];
+        const currentEnc = encList.find(e => String(e.id) === String(id));
+        if (currentEnc && currentEnc.patientName) {
+          name = currentEnc.patientName;
+        } else {
+          const curCtx = (typeof window.getActivePatientContext === 'function') ? window.getActivePatientContext() : null;
+          if (curCtx && (curCtx.fullName || curCtx.patientName)) {
+            name = curCtx.fullName || curCtx.patientName;
+          }
+        }
+      } catch(_) {}
+    }
+    if (!name) name = 'Paciente em Atendimento';
+
     setActivePatientContext({ id, fullName: name, patientName: name, status: 'Aguardando_Triagem', currentStep: 2, room: 'Sala de Triagem' });
     const stepperContainer = document.getElementById('atd-journey-stepper-container');
     if (stepperContainer) renderPatientJourneyStepper(stepperContainer, 'triagem');
