@@ -56,15 +56,17 @@ const checkServerReady = (url, callback) => {
 checkServerReady('http://localhost:5173', () => {
   console.log('[2/2] Servidor pronto! Abrindo Health Nexus no navegador...');
 
-  // Caminhos padrão de navegadores no Windows (Edge ou Chrome em modo app com janela limpa)
+  // Prioridade absoluta: Google Chrome
+  const chromePaths = [
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+    path.join(process.env.LOCALAPPDATA || '', 'Google\\Chrome\\Application\\chrome.exe')
+  ];
   const edgePath = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
-  const chromePath = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 
-  let browserExe = null;
-  if (fs.existsSync(edgePath)) {
+  let browserExe = chromePaths.find(p => fs.existsSync(p));
+  if (!browserExe && fs.existsSync(edgePath)) {
     browserExe = edgePath;
-  } else if (fs.existsSync(chromePath)) {
-    browserExe = chromePath;
   }
 
   if (browserExe) {
