@@ -909,7 +909,10 @@ function evaluateClinicalPossibilities(patient, activeTab) {
             currentStage: 3,
             stageName: `${isEmergency ? 'Emergência' : 'Fila SADT'}: ${firstName}`,
             actionBadge: isEmergency ? '🚨 IA: Alerta de Emergência Crítica' : '🤖 IA Clínica: Prioridade Diagnóstica',
-            orderWarning: isEmergency ? '🚨 Nexus AI: Exame crítico de emergência com risco de desfecho desfavorável. Priorize este laudo imediatamente!' : null,
+            orderWarning: isEmergency ? {
+              badge: '🚨 Prioridade Crítica (SADT)',
+              msg: 'Exame de Emergência com risco assistencial pendente de laudo no SADT. Priorize a liberação técnica para respaldar a conduta médica no PEP.'
+            } : null,
             primaryAction: {
               title: `🔬 Laudar ${firstName} (${priLabel})`,
               desc: `<strong>Recomendação Nexus AI:</strong> <strong>${pName}</strong> (${sector}) está com o pedido de <strong>${examName}</strong> pendente (${timeText}). A IA priorizou este atendimento por criticidade assistencial entre os ${waitingPatientsCount} paciente(s) na fila do SADT.`,
@@ -3481,7 +3484,15 @@ function createSmartFlowGuideCard(tabId, customMessage) {
   // Banner do Guardião Anti-Desvio
   let orderWarningHtml = '';
   if (evalResult.orderWarning) {
-    const w = evalResult.orderWarning;
+    const rawW = evalResult.orderWarning;
+    const w = typeof rawW === 'string'
+      ? { badge: 'Alerta Clínico', msg: rawW }
+      : {
+          badge: rawW.badge || 'Alerta Clínico',
+          msg: rawW.msg || (typeof rawW === 'object' ? JSON.stringify(rawW) : String(rawW)),
+          correctiveAction: rawW.correctiveAction || null
+        };
+
     orderWarningHtml = `
       <div class="hn-flow-subcard hn-possibility-agent-banner">
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px;">
