@@ -3656,11 +3656,15 @@ function createSmartFlowGuideCard(tabId, customMessage) {
       if (typeof window.switchTab === 'function' && _SFG.activeTab !== 'exames') {
         window.switchTab('exames');
       }
-      setTimeout(() => {
-        if (typeof window.openExamResultModal === 'function' && act.reqId !== undefined) {
-          window.openExamResultModal(act.reqId, act.itemIdx || 0);
-        }
-      }, 180);
+      if (typeof window.openExamResultModal === 'function' && act.reqId !== undefined) {
+        window.openExamResultModal(act.reqId, act.itemIdx || 0);
+      } else {
+        setTimeout(() => {
+          if (typeof window.openExamResultModal === 'function' && act.reqId !== undefined) {
+            window.openExamResultModal(act.reqId, act.itemIdx || 0);
+          }
+        }, 40);
+      }
       return;
     }
 
@@ -3679,7 +3683,7 @@ function createSmartFlowGuideCard(tabId, customMessage) {
       if (typeof window.switchTab === 'function') {
         window.switchTab('farmacia');
       }
-      setTimeout(() => {
+      const applyPharm = () => {
         if (typeof window.switchPharmacySubTab === 'function') {
           window.switchPharmacySubTab('rx');
         }
@@ -3693,7 +3697,9 @@ function createSmartFlowGuideCard(tabId, customMessage) {
             window.executePatientHighlight(act.targetPatientName);
           }
         }
-      }, 150);
+      };
+      applyPharm();
+      setTimeout(applyPharm, 50);
       return;
     }
 
@@ -3736,9 +3742,7 @@ function createSmartFlowGuideCard(tabId, customMessage) {
       if (typeof window.switchTab === 'function' && !['consultorios', 'leitos', 'observacao'].includes(_SFG.activeTab)) {
         window.switchTab('consultorios');
       }
-      setTimeout(() => {
-        window.openPEPModal(act.targetPatientName);
-      }, 150);
+      window.openPEPModal(act.targetPatientName);
       return;
     }
 
@@ -4026,45 +4030,60 @@ window.openNewPatientModal = function() {
   if (typeof window.switchTab === 'function' && state.activeTab !== 'pacientes') {
     window.switchTab('pacientes');
   }
-  let tries = 0;
-  const timer = setInterval(function() {
-    tries++;
+
+  // Verificação instantânea (0ms de atraso)
+  const tryOpenInstantly = function() {
     const btn = document.getElementById('btn-new-patient') || document.getElementById('btn-open-patient-modal') || document.querySelector('[data-action="new-patient"]');
     if (btn) {
-      clearInterval(timer);
       btn.click();
-      setTimeout(function() {
-        const firstInput = document.querySelector('#patient-modal-overlay input, #patient-modal input');
-        if (firstInput) firstInput.focus();
-      }, 150);
-      return;
+      const firstInput = document.querySelector('#patient-modal-overlay input, #patient-modal input');
+      if (firstInput) firstInput.focus();
+      return true;
     }
     const modal = document.getElementById('patient-modal-overlay') || document.getElementById('patient-modal');
     if (modal) {
-      clearInterval(timer);
       modal.style.display = 'flex';
-      return;
+      const firstInput = modal.querySelector('input');
+      if (firstInput) firstInput.focus();
+      return true;
     }
-    if (tries >= 12) clearInterval(timer);
-  }, 100);
+    return false;
+  };
+
+  if (tryOpenInstantly()) return;
+
+  // Polling de alta frequência caso a aba ainda esteja terminando de renderizar
+  let tries = 0;
+  const timer = setInterval(function() {
+    tries++;
+    if (tryOpenInstantly() || tries >= 15) {
+      clearInterval(timer);
+    }
+  }, 25);
 };
 
 window.focusPatientSearch = function() {
   if (typeof window.switchTab === 'function' && state.activeTab !== 'pacientes') {
     window.switchTab('pacientes');
   }
+  const search = document.getElementById('patient-search') || document.getElementById('search-input') || document.querySelector('input[placeholder*="Buscar"]');
+  if (search) {
+    search.focus();
+    search.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
   let tries = 0;
   const timer = setInterval(function() {
     tries++;
-    const search = document.getElementById('patient-search') || document.getElementById('search-input') || document.querySelector('input[placeholder*="Buscar"]');
-    if (search) {
+    const s = document.getElementById('patient-search') || document.getElementById('search-input') || document.querySelector('input[placeholder*="Buscar"]');
+    if (s) {
       clearInterval(timer);
-      search.focus();
-      search.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      s.focus();
+      s.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
     if (tries >= 10) clearInterval(timer);
-  }, 100);
+  }, 30);
 };
 
 window.ensureSmartFlowGuideMounted = function(forcedTab) {
@@ -4169,20 +4188,14 @@ window.openAttendanceTriage = function(patientName) {
     if (!fallbackEncId) fallbackEncId = 'enc-' + Date.now();
   }
 
-  // --- Polling: aguarda card aparecer OU openTriageModal estar disponível ---
-  let tries = 0;
-  const checkInterval = setInterval(function() {
-    tries++;
-
-    // Tentativa 1: usar openTriageModal diretamente se já disponível e temos um encId
+  // Tentativa instantânea no frame 0
+  const tryOpenTriageInstantly = function() {
     if (fallbackEncId && typeof window.openTriageModal === 'function') {
-      // Verificar se o DOM do modal está pronto
       const triageModalEl = document.getElementById('triage-modal');
       const triageEncEl = document.getElementById('triage-encounter-id');
       if (triageModalEl && triageEncEl) {
-        clearInterval(checkInterval);
         window.openTriageModal(fallbackEncId, fallbackName);
-        return;
+        return true;
       }
     }
 
@@ -4191,9 +4204,8 @@ window.openAttendanceTriage = function(patientName) {
       const targetParts = cleanTarget.split(' ').filter(Boolean);
       const firstName = targetParts[0] || cleanTarget;
 
-      // Busca em todas as colunas do kanban, não apenas col-triage
       const allCards = Array.from(document.querySelectorAll('.patient-card-item'));
-      let card = allCards.find(el => {
+      const card = allCards.find(el => {
         const cardAttr = safeRemoveAccents((el.getAttribute('data-patient-card-name') || '').toLowerCase());
         const cardText = safeRemoveAccents((el.textContent || '').toLowerCase());
         return (cardAttr && (cardAttr.includes(cleanTarget) || cleanTarget.includes(cardAttr))) ||
@@ -4207,29 +4219,37 @@ window.openAttendanceTriage = function(patientName) {
           const triageModalEl = document.getElementById('triage-modal');
           const triageEncEl = document.getElementById('triage-encounter-id');
           if (triageModalEl && triageEncEl) {
-            clearInterval(checkInterval);
             window.openTriageModal(encId, fallbackName);
-            return;
+            return true;
           }
         }
         const btnTriar = card.querySelector('.btn-triar, .btn-triage, [data-action="triage"]');
         if (btnTriar) {
-          clearInterval(checkInterval);
           btnTriar.click();
-          return;
+          return true;
         }
       }
     } else {
-      // Nenhum paciente específico: tenta o primeiro botão de triage disponível
       const anyBtn = document.querySelector('#col-triage .btn-triar, .btn-triar, .btn-triage');
-      if (anyBtn && tries > 2) {
-        clearInterval(checkInterval);
+      if (anyBtn) {
         anyBtn.click();
-        return;
+        return true;
       }
     }
+    return false;
+  };
 
-    // Após 20 tentativas (~3s) abre modal diretamente via DOM
+  if (tryOpenTriageInstantly()) return;
+
+  // Polling rápido de alta resolução (25ms) caso o kanban ainda esteja montando
+  let tries = 0;
+  const checkInterval = setInterval(function() {
+    tries++;
+    if (tryOpenTriageInstantly()) {
+      clearInterval(checkInterval);
+      return;
+    }
+    // Após tentativas sem localizar card, tenta abrir o modal diretamente como fallback
     if (tries >= 20) {
       clearInterval(checkInterval);
       if (fallbackName) {
@@ -4241,7 +4261,6 @@ window.openAttendanceTriage = function(patientName) {
             return;
           }
         }
-        // Fallback de último recurso: manipula DOM do modal diretamente
         const inputEnc = document.getElementById('triage-encounter-id');
         const inputName = document.getElementById('triage-patient-name');
         const modal = document.getElementById('triage-modal');
@@ -4256,7 +4275,7 @@ window.openAttendanceTriage = function(patientName) {
         if (modal) modal.style.display = 'flex';
       }
     }
-  }, 150);
+  }, 25);
 };
 
 window.openDoctorConsultingRoom = function(roomName, patientName) {
