@@ -17,12 +17,13 @@ echo [INFO] Encerrando processos anteriores...
 taskkill /f /im node.exe >nul 2>&1
 timeout /t 1 /nobreak >nul
 echo.
-echo [1/2] Iniciando Servidor Health Nexus...
-echo [2/2] Ao fechar o sistema no navegador, o servidor sera encerrado automaticamente.
+echo [INICIANDO] Abrindo Health Nexus...
+echo [INFO] Ao fechar a janela do sistema, esta janela sera encerrada automaticamente.
 echo ===================================================
 echo.
 
-call npm run dev
+node scripts/launcher.mjs
+
 
 
 
