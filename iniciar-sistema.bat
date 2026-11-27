@@ -1,7 +1,7 @@
 @echo off
 set "PATH=%PATH%;C:\Program Files\nodejs"
 cd /d "%~dp0"
-title Health Nexus - Servidor Ativo (NAO FECHE ESTA JANELA)
+title Health Nexus - Servidor
 color 0A
 echo ===================================================
 echo    HEALTH NEXUS - SISTEMA DE GESTAO HOSPITALAR
@@ -13,22 +13,16 @@ if not exist "node_modules\vite\bin\vite.js" (
     call npm install --no-audit
     echo.
 )
-echo [INFO] Encerrando processos Node anteriores (se houver)...
+echo [INFO] Encerrando processos anteriores...
 taskkill /f /im node.exe >nul 2>&1
 timeout /t 1 /nobreak >nul
 echo.
-echo [1/2] Iniciando Backend (porta 3001) + Frontend (porta 5173)...
-echo [2/2] O navegador abrira automaticamente assim que o servidor iniciar...
-echo.
-echo ATENCAO: Mantenha esta janela aberta enquanto utilizar o sistema.
+echo [1/2] Iniciando Servidor Health Nexus...
+echo [2/2] Ao fechar o sistema no navegador, o servidor sera encerrado automaticamente.
 echo ===================================================
 echo.
+
 call npm run dev
-if errorlevel 1 (
-    echo.
-    echo [ERRO] O servidor encontrou um problema ao iniciar.
-    pause
-)
 
 
 

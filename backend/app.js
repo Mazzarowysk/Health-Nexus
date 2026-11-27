@@ -579,6 +579,64 @@ app.get('/api/dashboard/summary', (req, res) => {
   });
 });
 
+// Controle de Sessão e Desligamento Automático
+let activeSessionHeartbeats = new Map();
+let shutdownTimeout = null;
+
+app.post('/api/heartbeat', (req, res) => {
+  const sessionId = req.body?.sessionId || req.query?.sessionId || 'default';
+  activeSessionHeartbeats.set(sessionId, Date.now());
+  
+  // Se havia um desligamento programado, cancela pois há abas ativas
+  if (shutdownTimeout) {
+    clearTimeout(shutdownTimeout);
+    shutdownTimeout = null;
+  }
+  res.status(200).json({ status: 'alive' });
+});
+
+// Encerramento automático quando o usuário fecha a aba/janela do navegador local
+app.all('/api/shutdown', (req, res) => {
+  const sessionId = req.body?.sessionId || req.query?.sessionId || 'default';
+  activeSessionHeartbeats.delete(sessionId);
+
+  res.status(200).json({ success: true, message: 'Encerrando servidor local...' });
+  
+  // Aguarda 1.8 segundos: se não houver nenhuma outra aba ativa ou reconectando, encerra o servidor
+  if (!shutdownTimeout) {
+    shutdownTimeout = setTimeout(() => {
+      // Se nenhuma aba renovou o batimento nos últimos 4 segundos
+      const now = Date.now();
+      let hasActiveTabs = false;
+      for (const [_, lastSeen] of activeSessionHeartbeats.entries()) {
+        if (now - lastSeen < 4000) {
+          hasActiveTabs = true;
+          break;
+        }
+      }
+
+      if (!hasActiveTabs) {
+        console.log('\n[Health Nexus] Janela do sistema fechada pelo usuário. Encerrando servidor automaticamente...');
+        try {
+          if (process.platform === 'win32') {
+            import('child_process').then(({ exec }) => {
+              exec('taskkill /f /im node.exe', () => {
+                process.exit(0);
+              });
+            });
+          } else {
+            process.exit(0);
+          }
+        } catch (_) {
+          process.exit(0);
+        }
+      } else {
+        shutdownTimeout = null;
+      }
+    }, 1800);
+  }
+});
+
 // Catch-all
 
 app.use((req, res) => {

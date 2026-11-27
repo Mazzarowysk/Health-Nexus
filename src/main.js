@@ -7441,17 +7441,38 @@ function applyInputMasks() {
   });
 }
 
-// Heartbeat para manter o servidor rodando apenas enquanto a aba estiver aberta
-setInterval(() => {
-  // fetch('/api/heartbeat', { method: 'POST' }).catch(() => {});
-}, 3000);
+// ═══════════════════════════════════════════════════════════════════════════════
+// SINCRONIZAÇÃO DE CICLO DE VIDA DO SERVIDOR LOCAL (AUTO-SHUTDOWN AO FECHAR ABA)
+// ═══════════════════════════════════════════════════════════════════════════════
+const _hnSessionTabId = 'tab_' + Math.random().toString(36).substring(2, 10) + '_' + Date.now();
 
-// Encerramento do servidor apenas em producao (nao mata o servidor ao recarregar em dev)
-window.addEventListener('beforeunload', () => {
-  if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
-    navigator.sendBeacon('/api/shutdown');
-  }
-});
+// Heartbeat contínuo para informar ao servidor local que a aplicação está aberta
+if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+  const sendServerHeartbeat = () => {
+    fetch('/api/heartbeat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId: _hnSessionTabId })
+    }).catch(() => {});
+  };
+
+  sendServerHeartbeat();
+  setInterval(sendServerHeartbeat, 2500);
+
+  // Ao fechar a aba/janela, envia sinal para encerrar o servidor automaticamente
+  window.addEventListener('beforeunload', () => {
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon('/api/shutdown', JSON.stringify({ sessionId: _hnSessionTabId }));
+    } else {
+      fetch('/api/shutdown', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId: _hnSessionTabId }),
+        keepalive: true
+      }).catch(() => {});
+    }
+  });
+}
 
 // --- MÓDULO PEP (PRONTUÁRIO ELETRÔNICO DO PACIENTE) ---
 
