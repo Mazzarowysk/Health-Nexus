@@ -523,7 +523,88 @@ function evaluateClinicalPossibilities(patient, activeTab) {
         };
       }
 
-      case 'tv_panel':
+      case 'tv_panel': {
+        // Obter primeiro paciente da ordem de chamada/fila de espera
+        let nextQueuePatient = null;
+        let wasCalled = false;
+        try {
+          if (typeof window.localDB !== 'undefined' && window.localDB.getFullDB) {
+            const db = window.localDB.getFullDB();
+            const encs = db.encounters || [];
+            const beds = db.beds || [];
+            const occupiedNames = new Set(
+              beds.filter(b => (b.status === 'Ocupado' || b.status === 'Ocupada') && b.patientName)
+                .map(b => (b.patientName || '').toLowerCase().trim())
+            );
+
+            // Pacientes ativos aguardando na fila de chamada
+            const waitingList = encs.filter(e => {
+              if (!e.patientName || !e.status) return false;
+              if (['Finalizado', 'Cancelado', 'Internado', 'Alta', 'Óbito'].includes(e.status)) return false;
+              if (occupiedNames.has((e.patientName || '').toLowerCase().trim())) return false;
+              return true;
+            });
+
+            if (waitingList.length > 0) {
+              nextQueuePatient = waitingList[0];
+              const norm = (s) => (s || '').toLowerCase().trim();
+              const calls = db.tv_calls || [];
+              const targetKey = norm(nextQueuePatient.patientName);
+              const hasCallLog = calls.some(c => norm(c.patientName || c.name) === targetKey);
+              wasCalled = Boolean(hasCallLog || nextQueuePatient.tvCalled || nextQueuePatient.called_at);
+            }
+          }
+        } catch(_) {}
+
+        if (nextQueuePatient && nextQueuePatient.patientName) {
+          const pName = nextQueuePatient.patientName;
+          const firstName = pName.split(' ')[0] || pName;
+          const safePName = pName.replace(/'/g, "\\'");
+          const pColor = nextQueuePatient.manchesterColor || 'Amarelo';
+          const pRoom = nextQueuePatient.room || (nextQueuePatient.status === 'Em_Observacao' ? 'Sala de Observação' : 'Consultório 01');
+          const safeRoom = pRoom.replace(/'/g, "\\'");
+
+          if (wasCalled) {
+            return {
+              currentStage: 3,
+              stageName: `Convocado(a) &bull; ${firstName}`,
+              orderWarning: null,
+              primaryAction: {
+                title: `👨‍⚕️ Atender ${firstName} no Consultório`,
+                desc: `<strong>${pName}</strong> já foi chamado(a) no telão da TV para <strong>${pRoom}</strong>.<br>Clique para iniciar a consulta médica e abrir o Prontuário Eletrônico (PEP).`,
+                btnText: `👨‍⚕️ Atender ${firstName} no Consultório ➔`,
+                btnBg: 'linear-gradient(135deg, #10b981, #059669)',
+                onClick: `window.openDoctorConsultingRoom ? window.openDoctorConsultingRoom('${safeRoom}', '${safePName}') : window.switchTab('consultorios')`,
+                icon: '👨‍⚕️'
+              },
+              alternatives: [
+                { label: `Re-chamar ${firstName}`, icon: '📢', onClick: `window._tvQuickCall ? window._tvQuickCall('${safePName}', '${pColor}', '${safeRoom}') : window.switchTab('tv_panel')` },
+                { label: 'Consultórios Médicos', icon: '👨‍⚕️', onClick: "window.switchTab('consultorios')" },
+                { label: 'Central de Atendimento', icon: '🩺', onClick: "window.switchTab('atendimento')" }
+              ]
+            };
+          }
+
+          return {
+            currentStage: 2,
+            stageName: `1º da Fila: ${firstName}`,
+            orderWarning: null,
+            primaryAction: {
+              title: `📢 Chamar ${firstName} no Painel TV`,
+              desc: `<strong>${pName}</strong> é o(a) próximo(a) paciente na ordem de chamada. Clique para disparar o aviso sonoro e exibir o nome no telão.`,
+              btnText: `📢 Chamar ${firstName} no Telão ➔`,
+              btnBg: 'linear-gradient(135deg, #0284c7, #0369a1)',
+              onClick: `window._tvQuickCall ? window._tvQuickCall('${safePName}', '${pColor}', '${safeRoom}') : window.switchTab('tv_panel')`,
+              icon: '📢'
+            },
+            alternatives: [
+              { label: `Atender Direto (${firstName})`, icon: '👨‍⚕️', onClick: `window.openDoctorConsultingRoom ? window.openDoctorConsultingRoom('${safeRoom}', '${safePName}') : window.switchTab('consultorios')` },
+              { label: 'Consultórios Médicos', icon: '👨‍⚕️', onClick: "window.switchTab('consultorios')" },
+              { label: 'Central de Atendimento', icon: '🩺', onClick: "window.switchTab('atendimento')" }
+            ]
+          };
+        }
+
         return {
           currentStage: 2,
           stageName: 'Painel TV (Chamador)',
@@ -542,6 +623,7 @@ function evaluateClinicalPossibilities(patient, activeTab) {
             { label: 'Recepção / Pacientes', icon: '🏥', onClick: "window.switchTab('pacientes')" }
           ]
         };
+      }
 
       case 'consultorios':
       case 'medicos':
