@@ -848,7 +848,99 @@ function evaluateClinicalPossibilities(patient, activeTab) {
           ]
         };
 
-      case 'exames':
+      case 'exames': {
+        // Priorizar pedidos no SADT: mais urgente (Emergência > Urgente > Rotina) e mais antigo em espera
+        let targetReq = null;
+        let pendingItem = null;
+        let isEmergency = false;
+        let isUrgent = false;
+        let totalPendingExams = 0;
+        let waitingPatientsCount = 0;
+
+        try {
+          if (typeof window.localDB !== 'undefined' && window.localDB.getFullDB) {
+            const db = window.localDB.getFullDB();
+            const reqs = (db.exam_requests || []).slice();
+            const priWeight = { 'Emergência': 3, 'Urgente': 2, 'Rotina': 1 };
+
+            // Filtrar apenas pedidos que possuem itens pendentes de laudo
+            const pendingReqs = [];
+            reqs.forEach(r => {
+              const pendingItems = (r.items || []).filter(i => (i.status || r.status || 'Solicitado') !== 'Concluído');
+              if (pendingItems.length > 0) {
+                totalPendingExams += pendingItems.length;
+                pendingReqs.push({ req: r, pendingItems });
+              }
+            });
+
+            waitingPatientsCount = pendingReqs.length;
+
+            if (pendingReqs.length > 0) {
+              // Ordenar: primeiro grau de urgência máxima (Emergência > Urgente > Rotina), depois mais antigo
+              pendingReqs.sort((a, b) => {
+                const maxPriA = Math.max(...a.pendingItems.map(i => priWeight[i.priority] || 1));
+                const maxPriB = Math.max(...b.pendingItems.map(i => priWeight[i.priority] || 1));
+                if (maxPriA !== maxPriB) return maxPriB - maxPriA;
+                return new Date(a.req.created_at || 0) - new Date(b.req.created_at || 0);
+              });
+
+              targetReq = pendingReqs[0].req;
+              pendingItem = pendingReqs[0].pendingItems[0];
+              isEmergency = pendingReqs[0].pendingItems.some(i => i.priority === 'Emergência');
+              isUrgent = pendingReqs[0].pendingItems.some(i => i.priority === 'Urgente');
+            }
+          }
+        } catch(_) {}
+
+        if (targetReq && targetReq.patientName) {
+          const pName = targetReq.patientName;
+          const firstName = pName.split(' ')[0] || pName;
+          const safePName = pName.replace(/'/g, "\\'");
+          const safeReqId = String(targetReq.id).replace(/'/g, "\\'");
+          const itemIdx = targetReq.items ? targetReq.items.findIndex(i => (i.status || targetReq.status || 'Solicitado') !== 'Concluído') : 0;
+          const validIdx = itemIdx >= 0 ? itemIdx : 0;
+          const examName = pendingItem?.name || 'Exame Laboratorial / Imagem';
+          const priLabel = isEmergency ? '🚨 EMERGÊNCIA' : (isUrgent ? '⚡ URGENTE' : '⏱️ MAIS ANTIGO NA FILA');
+          const elapsedMin = Math.max(1, Math.floor((Date.now() - new Date(targetReq.created_at || Date.now()).getTime()) / 60000));
+          const timeText = elapsedMin < 60 ? `${elapsedMin} min de espera` : `${Math.floor(elapsedMin / 60)}h ${elapsedMin % 60}m de espera`;
+          const sector = targetReq.sector || 'Pronto-Socorro';
+
+          return {
+            currentStage: 3,
+            stageName: `${isEmergency ? 'Emergência' : 'Fila SADT'}: ${firstName}`,
+            orderWarning: isEmergency ? '🚨 Exame com prioridade de Emergência aguardando laudo imediato!' : null,
+            primaryAction: {
+              title: `🔬 Laudar ${firstName} (${priLabel})`,
+              desc: `<strong>${pName}</strong> (${sector}) está com o pedido de <strong>${examName}</strong> pendente (${timeText}). Há ${waitingPatientsCount} paciente(s) aguardando laudo.`,
+              btnText: `🔬 Digitar Laudo de ${firstName} ➔`,
+              btnBg: isEmergency ? 'linear-gradient(135deg, #ef4444, #dc2626)' : 'linear-gradient(135deg, #0284c7, #0369a1)',
+              onClick: `(function(){
+                if (typeof window.setActivePatientContext === 'function') {
+                  window.setActivePatientContext({
+                    patientName: '${safePName}',
+                    fullName: '${safePName}',
+                    status: 'Aguardando_Exames',
+                    room: '${sector.replace(/'/g, "\\'")}'
+                  });
+                }
+                if (typeof window.openExamResultModal === 'function') {
+                  window.openExamResultModal('${safeReqId}', ${validIdx});
+                } else {
+                  const card = document.querySelector('[data-req="${safeReqId}"]');
+                  if (card) { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+                }
+              })()`,
+              icon: isEmergency ? '🚨' : '🔬'
+            },
+            alternatives: [
+              { label: `Aceitar Pedido (${firstName})`, icon: '✍️', onClick: `(function(){ const b = document.querySelector('.btn-accept-all[data-req="${safeReqId}"]'); if (b) b.click(); else if (typeof window.acceptRequest === 'function') window.acceptRequest('${safeReqId}'); })()` },
+              { label: `Chamar ${firstName} na TV`, icon: '📺', onClick: `window._tvQuickCall ? window._tvQuickCall('${safePName}', 'Amarelo', 'Exames / Raio-X') : window.switchTab('tv_panel')` },
+              { label: 'Consultórios & PEP', icon: '👨‍⚕️', onClick: "window.switchTab('consultorios')" },
+              { label: 'Sala de Observação', icon: '🛏️', onClick: "window.switchTab('observacao')" }
+            ]
+          };
+        }
+
         return {
           currentStage: 3,
           stageName: 'Central de Exames & SADT',
@@ -858,7 +950,7 @@ function evaluateClinicalPossibilities(patient, activeTab) {
             desc: 'Confira os pedidos laboratoriais e de imagem recebidos dos consultórios, inicie a execução e libere o laudo técnico para o PEP.',
             btnText: '🔬 Verificar Pedidos Pendentes ➔',
             btnBg: 'linear-gradient(135deg, #0284c7, #0369a1)',
-            onClick: "(function(){ const btn = document.querySelector('.btn-accept-req, .btn-enter-result'); if (btn) { btn.scrollIntoView({ behavior: 'smooth', block: 'center' }); btn.click(); } else { window.switchTab('consultorios'); } })()",
+            onClick: "(function(){ const btn = document.querySelector('.btn-accept-all, .btn-item-result'); if (btn) { btn.scrollIntoView({ behavior: 'smooth', block: 'center' }); btn.click(); } else { window.switchTab('consultorios'); } })()",
             icon: '🔬'
           },
           alternatives: [
@@ -867,6 +959,7 @@ function evaluateClinicalPossibilities(patient, activeTab) {
             { label: 'Painel TV', icon: '📺', onClick: "window.switchTab('tv_panel')" }
           ]
         };
+      }
 
       case 'observacao':
         return {

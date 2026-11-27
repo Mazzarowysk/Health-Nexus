@@ -1205,3 +1205,11 @@ function printSADTReport() {
   w.document.close();
   setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 400);
 }
+
+// Expor utilitários globalmente para integração com o Guia de Fluxo Inteligente
+if (typeof window !== 'undefined') {
+  window.openExamResultModal = openExamResultModal;
+  window.acceptRequest = acceptRequest;
+  window.acceptItem = acceptItem;
+}
+
