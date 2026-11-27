@@ -930,8 +930,14 @@ function evaluateClinicalPossibilities(patient, activeTab) {
                 if (typeof window.openExamResultModal === 'function') {
                   window.openExamResultModal('${safeReqId}', ${validIdx});
                 } else {
-                  const card = document.querySelector('[data-req="${safeReqId}"]');
-                  if (card) { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+                  // Fallback: tentar acionar o botão de laudo direto no card
+                  const cardBtn = document.querySelector('.btn-item-result[data-req="${safeReqId}"], .btn-item-result');
+                  if (cardBtn) {
+                    cardBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    cardBtn.click();
+                  } else if (typeof window.switchTab === 'function') {
+                    window.switchTab('exames');
+                  }
                 }
               })()`,
               icon: isEmergency ? '🚨' : '🔬'

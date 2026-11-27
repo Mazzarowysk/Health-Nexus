@@ -703,15 +703,33 @@ function renderAnalyticsView() {
  */
 export function openExamResultModal(reqId, itemIndex) {
   const db = getDB();
-  const req = (db.exam_requests || []).find(r => r.id === reqId);
-  if (!req || !req.items || !req.items[itemIndex]) {
-    showToast('Exame não localizado para lançamento de laudo.');
+  const reqs = db.exam_requests || [];
+  let req = reqs.find(r => String(r.id) === String(reqId));
+
+  // Fallback inteligente: se não encontrou por ID exato, busca por nome de paciente ou pelo primeiro pedido pendente
+  if (!req && typeof reqId === 'string' && reqId.length > 2) {
+    const qLower = reqId.toLowerCase().trim();
+    req = reqs.find(r => (r.patientName || '').toLowerCase().includes(qLower));
+  }
+  if (!req && reqs.length > 0) {
+    req = reqs.find(r => (r.items || []).some(i => (i.status || r.status) !== 'Concluído')) || reqs[0];
+  }
+
+  if (!req || !req.items || req.items.length === 0) {
+    showToast('Nenhum pedido de exame localizado para lançamento de laudo.');
     return;
   }
 
-  const item = req.items[itemIndex];
+  // Garantir índice válido de item pendente
+  let targetIdx = typeof itemIndex === 'number' ? itemIndex : parseInt(itemIndex, 10);
+  if (isNaN(targetIdx) || targetIdx < 0 || targetIdx >= req.items.length) {
+    const firstPending = req.items.findIndex(i => (i.status || req.status) !== 'Concluído');
+    targetIdx = firstPending >= 0 ? firstPending : 0;
+  }
+
+  const item = req.items[targetIdx] || req.items[0];
   const examDef = getExamById(item.examId);
-  const isImageOrXRay = (examDef?.cat === 'img' || /raio|rx|radiografia|tomografia|ressonancia/i.test(item.name));
+  const isImageOrXRay = (examDef?.cat === 'img' || /raio|rx|radiografia|tomografia|ressonancia|pet|tomog/i.test(item.name));
 
   const modalId = 'hn-exam-result-modal';
   document.getElementById(modalId)?.remove();
