@@ -570,15 +570,15 @@ function evaluateClinicalPossibilities(patient, activeTab) {
               stageName: `Convocado(a) &bull; ${firstName}`,
               orderWarning: null,
               primaryAction: {
-                title: `👨‍⚕️ Atender ${firstName} no Consultório`,
-                desc: `<strong>${pName}</strong> já foi chamado(a) no telão da TV para <strong>${pRoom}</strong>.<br>Clique para iniciar a consulta médica e abrir o Prontuário Eletrônico (PEP).`,
-                btnText: `👨‍⚕️ Atender ${firstName} no Consultório ➔`,
-                btnBg: 'linear-gradient(135deg, #10b981, #059669)',
-                onClick: `window.openDoctorConsultingRoom ? window.openDoctorConsultingRoom('${safeRoom}', '${safePName}') : window.switchTab('consultorios')`,
-                icon: '👨‍⚕️'
+                title: `📢 Re-chamar ${firstName} no Telão`,
+                desc: `<strong>${pName}</strong> já foi convocado(a) para <strong>${pRoom}</strong>.<br>Clique para reemitir o aviso sonoro e a chamada visual no telão da TV.`,
+                btnText: `📢 Re-chamar ${firstName} no Telão ➔`,
+                btnBg: 'linear-gradient(135deg, #0284c7, #0369a1)',
+                onClick: `window._tvQuickCall ? window._tvQuickCall('${safePName}', '${pColor}', '${safeRoom}') : window.switchTab('tv_panel')`,
+                icon: '📢'
               },
               alternatives: [
-                { label: `Re-chamar ${firstName}`, icon: '📢', onClick: `window._tvQuickCall ? window._tvQuickCall('${safePName}', '${pColor}', '${safeRoom}') : window.switchTab('tv_panel')` },
+                { label: `👨‍⚕️ Atender no Consultório`, icon: '👨‍⚕️', onClick: `window.openDoctorConsultingRoom ? window.openDoctorConsultingRoom('${safeRoom}', '${safePName}') : window.switchTab('consultorios')`, isPrimaryAlt: true },
                 { label: 'Consultórios Médicos', icon: '👨‍⚕️', onClick: "window.switchTab('consultorios')" },
                 { label: 'Central de Atendimento', icon: '🩺', onClick: "window.switchTab('atendimento')" }
               ]
@@ -1804,15 +1804,15 @@ function evaluateClinicalPossibilities(patient, activeTab) {
             stageName: `Convocado para ${safeRoom}`,
             orderWarning,
             primaryAction: {
-              title: `👨‍⚕️ Iniciar Atendimento de ${firstName} no ${safeRoom}`,
-              desc: `Chamada sonora emitida no telão para o ${safeRoom}! Clique no botão abaixo para entrar na sala e abrir o prontuário SOAP no PEP.`,
-              btnText: `👨‍⚕️ Entrar no ${safeRoom} (${firstName}) ➔`,
-              btnBg: 'linear-gradient(135deg, #10b981, #059669)',
-              onClick: `window.openDoctorConsultingRoom ? window.openDoctorConsultingRoom('${safeRoomEsc}', '${safePNameEsc}') : window.switchTab('consultorios')`,
-              icon: '👨‍⚕️'
+              title: `📢 Re-chamar ${firstName} no Painel TV`,
+              desc: `Paciente <strong>${pName}</strong> já chamado(a) para <strong>${safeRoom}</strong>.<br>Clique para emitir novamente o sinal sonoro e a convocação no telão da TV.`,
+              btnText: `📢 Re-chamar ${firstName} no Telão ➔`,
+              btnBg: 'linear-gradient(135deg, #0284c7, #0369a1)',
+              onClick: `window._tvQuickCall ? window._tvQuickCall('${safePNameEsc}', '${colorDisplay}', '${safeRoomEsc}') : window.switchTab('tv_panel')`,
+              icon: '📢'
             },
             alternatives: [
-              { label: 'Chamar Novamente na TV', icon: '📢', onClick: `window._tvQuickCall ? window._tvQuickCall('${safePNameEsc}', '${colorDisplay}', '${safeRoomEsc}') : window.switchTab('tv_panel')` },
+              { label: `👨‍⚕️ Atender no ${safeRoom}`, icon: '👨‍⚕️', onClick: `window.openDoctorConsultingRoom ? window.openDoctorConsultingRoom('${safeRoomEsc}', '${safePNameEsc}') : window.switchTab('consultorios')`, isPrimaryAlt: true },
               { label: 'Alocar Leito', icon: '🛏️', onClick: "window.switchTab('leitos')" },
               { label: 'Farmácia', icon: '💊', onClick: "window.switchTab('farmacia')" }
             ]

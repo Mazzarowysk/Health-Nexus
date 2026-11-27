@@ -324,11 +324,21 @@ window.loadTVWaitingQueue = async function () {
     const isSelected = !!(activeCtxName && (pNameClean === activeCtxName || pNameClean.includes(activeCtxName)));
     const wasCalledOnTV = calledPatientsSet.has(normName(p.patientName)) || (isSelected && Boolean(activeCtx?.tvCalled || activeCtx?.tvCalledTriage || activeCtx?.tvCalledDoctor));
 
-    const cardClickAction = wasCalledOnTV
-      ? (isUntriaged
-          ? `if(typeof window.openAttendanceTriage==='function'){ window.openAttendanceTriage('${safeName}'); } else { window.switchTab('atendimento'); }`
-          : `if(typeof window.openDoctorConsultingRoom==='function'){ window.openDoctorConsultingRoom('${safeRoom.includes('Consult') ? safeRoom : 'Consultório 01'}', '${safeName}'); } else { window.switchTab('consultorios'); }`)
-      : `window._tvQuickCall('${safeName}','${safeColor}','${safeRoom}')`;
+    const cardClickAction = `(function(){
+      if (typeof window.setActivePatientContext === 'function') {
+        window.setActivePatientContext({
+          patientName: '${safeName}',
+          fullName: '${safeName}',
+          manchesterColor: '${safeColor}',
+          room: '${safeRoom}',
+          tvCalled: ${wasCalledOnTV ? 'true' : 'false'}
+        });
+      }
+      ${wasCalledOnTV
+        ? `window._tvQuickCall('${safeName}','${safeColor}','${safeRoom}');`
+        : `window._tvQuickCall('${safeName}','${safeColor}','${safeRoom}');`
+      }
+    })()`;
 
     return `<div onclick="${cardClickAction}"
       class="patient-card-item ${isSelected ? 'patient-pulse-selected' : ''}"
