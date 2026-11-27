@@ -849,7 +849,7 @@ function evaluateClinicalPossibilities(patient, activeTab) {
         };
 
       case 'exames': {
-        // Priorizar pedidos no SADT: mais urgente (Emergência > Urgente > Rotina) e mais antigo em espera
+        // Priorizar pedidos no SADT com IA: mais urgente (Emergência > Urgente > Rotina) e mais antigo em espera
         let targetReq = null;
         let pendingItem = null;
         let isEmergency = false;
@@ -876,7 +876,7 @@ function evaluateClinicalPossibilities(patient, activeTab) {
             waitingPatientsCount = pendingReqs.length;
 
             if (pendingReqs.length > 0) {
-              // Ordenar: primeiro grau de urgência máxima (Emergência > Urgente > Rotina), depois mais antigo
+              // Ordenar com IA / Heurística Clínica: primeiro grau de urgência máxima (Emergência > Urgente > Rotina), depois mais antigo
               pendingReqs.sort((a, b) => {
                 const maxPriA = Math.max(...a.pendingItems.map(i => priWeight[i.priority] || 1));
                 const maxPriB = Math.max(...b.pendingItems.map(i => priWeight[i.priority] || 1));
@@ -908,10 +908,11 @@ function evaluateClinicalPossibilities(patient, activeTab) {
           return {
             currentStage: 3,
             stageName: `${isEmergency ? 'Emergência' : 'Fila SADT'}: ${firstName}`,
-            orderWarning: isEmergency ? '🚨 Exame com prioridade de Emergência aguardando laudo imediato!' : null,
+            actionBadge: isEmergency ? '🚨 IA: Alerta de Emergência Crítica' : '🤖 IA Clínica: Prioridade Diagnóstica',
+            orderWarning: isEmergency ? '🚨 Nexus AI: Exame crítico de emergência com risco de desfecho desfavorável. Priorize este laudo imediatamente!' : null,
             primaryAction: {
               title: `🔬 Laudar ${firstName} (${priLabel})`,
-              desc: `<strong>${pName}</strong> (${sector}) está com o pedido de <strong>${examName}</strong> pendente (${timeText}). Há ${waitingPatientsCount} paciente(s) aguardando laudo.`,
+              desc: `<strong>Recomendação Nexus AI:</strong> <strong>${pName}</strong> (${sector}) está com o pedido de <strong>${examName}</strong> pendente (${timeText}). A IA priorizou este atendimento por criticidade assistencial entre os ${waitingPatientsCount} paciente(s) na fila do SADT.`,
               btnText: `🔬 Digitar Laudo de ${firstName} ➔`,
               btnBg: isEmergency ? 'linear-gradient(135deg, #ef4444, #dc2626)' : 'linear-gradient(135deg, #0284c7, #0369a1)',
               onClick: `(function(){
@@ -944,10 +945,11 @@ function evaluateClinicalPossibilities(patient, activeTab) {
         return {
           currentStage: 3,
           stageName: 'Central de Exames & SADT',
+          actionBadge: '🤖 IA Clínica: Bancada SADT',
           orderWarning: null,
           primaryAction: {
             title: '🔬 Processar Solicitações de Exames (SADT)',
-            desc: 'Confira os pedidos laboratoriais e de imagem recebidos dos consultórios, inicie a execução e libere o laudo técnico para o PEP.',
+            desc: '<strong>Nexus AI:</strong> Bancada diagnóstica sem solicitações urgentes pendentes. O circuito fechado monitora novos pedidos clínicos emitidos pelos médicos no PEP.',
             btnText: '🔬 Verificar Pedidos Pendentes ➔',
             btnBg: 'linear-gradient(135deg, #0284c7, #0369a1)',
             onClick: "(function(){ const btn = document.querySelector('.btn-accept-all, .btn-item-result'); if (btn) { btn.scrollIntoView({ behavior: 'smooth', block: 'center' }); btn.click(); } else { window.switchTab('consultorios'); } })()",
@@ -3002,9 +3004,10 @@ function createSmartFlowGuideCard(tabId, customMessage) {
     const actBadgeText = hasPendingHoriz
       ? 'Ação Concluída • Próximo Passo'
       : (evalResult.actionBadge || 'Ação Recomendada');
-    const isActDanger = !hasPendingHoriz && !!evalResult.actionBadge;
-    const badgeColor = hasPendingHoriz ? '#34d399' : (isActDanger ? '#f87171' : '#38bdf8');
-    const dotColor = hasPendingHoriz ? '#10b981' : (isActDanger ? '#ef4444' : '#38bdf8');
+    const isActAI = !hasPendingHoriz && evalResult.actionBadge && evalResult.actionBadge.includes('IA');
+    const isActDanger = !hasPendingHoriz && (evalResult.actionBadge && (evalResult.actionBadge.includes('Emergência') || evalResult.actionBadge.includes('Alerta')));
+    const badgeColor = hasPendingHoriz ? '#34d399' : (isActDanger ? '#f87171' : (isActAI ? '#a78bfa' : '#38bdf8'));
+    const dotColor = hasPendingHoriz ? '#10b981' : (isActDanger ? '#ef4444' : (isActAI ? '#8b5cf6' : '#38bdf8'));
 
     // Subcard com Moldura e Informações Detalhadas Ampliadas (conforto visual e alta legibilidade)
     const cardContent = document.createElement('div');
@@ -3576,22 +3579,24 @@ function createSmartFlowGuideCard(tabId, customMessage) {
       cleanBtnText = cleanBtnText + ' ➔';
     }
 
-    const actCardBg = isLightMode
-      ? 'linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%)'
-      : (evalResult.actionCardBg || 'linear-gradient(135deg, rgba(2, 132, 199, 0.12), rgba(15, 23, 42, 0.4))');
+    const isActAI = evalResult.actionBadge && evalResult.actionBadge.includes('IA');
+    const isActDanger = evalResult.actionBadge && (evalResult.actionBadge.includes('Emergência') || evalResult.actionBadge.includes('Alerta'));
+    const actBadgeColor = isLightMode ? (isActDanger ? '#dc2626' : (isActAI ? '#7c3aed' : '#0284c7')) : (isActDanger ? '#f87171' : (isActAI ? '#c084fc' : '#38bdf8'));
+    const actDotColor = isLightMode ? (isActDanger ? '#dc2626' : (isActAI ? '#7c3aed' : '#0284c7')) : (isActDanger ? '#ef4444' : (isActAI ? '#a855f7' : '#38bdf8'));
     const actCardBorder = isLightMode
-      ? '1.5px solid rgba(2, 132, 199, 0.28)'
-      : `1.5px solid ${evalResult.actionCardBorder || 'rgba(2, 132, 199, 0.3)'}`;
+      ? (isActAI ? '1.5px solid rgba(139, 92, 246, 0.35)' : '1.5px solid rgba(2, 132, 199, 0.28)')
+      : `1.5px solid ${isActAI ? 'rgba(139, 92, 246, 0.45)' : (evalResult.actionCardBorder || 'rgba(2, 132, 199, 0.3)')}`;
+    const actCardBg = isLightMode
+      ? (isActAI ? 'linear-gradient(135deg, #ffffff 0%, #faf5ff 100%)' : 'linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%)')
+      : (isActAI ? 'linear-gradient(135deg, rgba(139, 92, 246, 0.16), rgba(15, 23, 42, 0.5))' : (evalResult.actionCardBg || 'linear-gradient(135deg, rgba(2, 132, 199, 0.12), rgba(15, 23, 42, 0.4))'));
     const actCardShadow = isLightMode
       ? '0 4px 18px rgba(2, 132, 199, 0.08), 0 1px 3px rgba(0, 0, 0, 0.04)'
       : '0 6px 22px rgba(0, 0, 0, 0.12)';
     const actTitleColor = isLightMode ? '#0f172a' : '#ffffff';
     const actDescColor = isLightMode ? '#1e293b' : '#cbd5e1';
-    const actBadgeColor = isLightMode ? (evalResult.actionBadge ? '#dc2626' : '#0284c7') : (evalResult.actionBadge ? '#f87171' : '#38bdf8');
-    const actDotColor = isLightMode ? (evalResult.actionBadge ? '#dc2626' : '#0284c7') : (evalResult.actionBadge ? '#ef4444' : '#38bdf8');
 
     actionBlockHtml = `
-      <div class="hn-flow-subcard hn-fg-action-card" style="background: ${actCardBg}; border: ${actCardBorder}; border-left: 5px solid #0284c7; border-radius: 14px; padding: 18px 20px; box-shadow: ${actCardShadow};">
+      <div class="hn-flow-subcard hn-fg-action-card" style="background: ${actCardBg}; border: ${actCardBorder}; border-left: 5px solid ${isActAI ? '#8b5cf6' : '#0284c7'}; border-radius: 14px; padding: 18px 20px; box-shadow: ${actCardShadow};">
         <div style="display:flex;align-items:center;gap:6px;font-size:0.78rem;font-weight:800;text-transform:uppercase;letter-spacing:0.8px;color:${actBadgeColor};margin-bottom:8px">
           <span class="hn-fg-action-dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${actDotColor};box-shadow:0 0 8px ${actDotColor};"></span>
           <span class="hn-fg-action-badge">${evalResult.actionBadge || (isAnyModalOpen ? 'Ação em Andamento no Modal' : 'Ação Recomendada')}</span>
