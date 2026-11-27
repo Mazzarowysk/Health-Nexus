@@ -3560,16 +3560,46 @@ function createSmartFlowGuideCard(tabId, customMessage) {
     });
   }
 
-  // Ao clicar no botão de ação principal, manter o card aberto e visível, atualizando os próximos passos
+  // Função auxiliar para disparar onda orgânica e transição suave ao clicar nos botões de ação
+  const triggerButtonActionFeedback = function(btn, clickEvent) {
+    if (!btn) return;
+    btn.classList.add('clicked-press');
+    setTimeout(() => btn.classList.remove('clicked-press'), 220);
+
+    // Ripple suave
+    const rect = btn.getBoundingClientRect();
+    const ripple = document.createElement('span');
+    ripple.className = 'hn-action-ripple';
+    const size = Math.max(rect.width, rect.height);
+    ripple.style.width = ripple.style.height = size + 'px';
+    const x = clickEvent ? (clickEvent.clientX - rect.left - size / 2) : (rect.width / 2 - size / 2);
+    const y = clickEvent ? (clickEvent.clientY - rect.top - size / 2) : (rect.height / 2 - size / 2);
+    ripple.style.left = x + 'px';
+    ripple.style.top = y + 'px';
+    btn.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 650);
+
+    // Feedback elástico e suave no container do card
+    const flowCard = document.getElementById('hn-flow-guide');
+    if (flowCard) {
+      flowCard.classList.remove('card-action-executing');
+      void flowCard.offsetWidth; // Força reflow para reiniciar animação suave
+      flowCard.classList.add('card-action-executing');
+      setTimeout(() => flowCard.classList.remove('card-action-executing'), 460);
+    }
+  };
+
+  // Ao clicar no botão de ação principal, manter o card aberto e visível, atualizando os próximos passos com transição suave
   const mainActionBtn = card.querySelector('#hn-fg-main-action');
   if (mainActionBtn) {
-    mainActionBtn.addEventListener('click', function() {
+    mainActionBtn.addEventListener('click', function(e) {
+      triggerButtonActionFeedback(mainActionBtn, e);
       setTimeout(function() {
         _SFG.minimized = false; // Mantém o card aberto como guia contínuo de passo a passo
         const existingCard = document.getElementById('hn-flow-guide-card') || document.getElementById('hn-flow-guide');
         if (existingCard) existingCard.remove();
         createSmartFlowGuideCard(_SFG.activeTab);
-      }, 120);
+      }, 260);
     });
   }
 
@@ -3790,6 +3820,7 @@ function createSmartFlowGuideCard(tabId, customMessage) {
   if (execBtn && _SFG.pendingAction) {
     execBtn.addEventListener('click', function(e) {
       e.stopPropagation();
+      triggerButtonActionFeedback(execBtn, e);
       window._executeSmartFlowPendingAction();
     });
   }
