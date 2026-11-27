@@ -890,28 +890,118 @@ body {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 14px 20px;
+  padding: 13px 18px;
   border-radius: var(--radius-md);
   color: var(--text-secondary);
   text-decoration: none;
   font-family: 'Outfit', sans-serif;
   font-weight: 500;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid transparent;
+  transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: transform, box-shadow;
 }
 
+.nav-item i {
+  font-size: 1.15rem;
+  width: 22px;
+  text-align: center;
+  flex-shrink: 0;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.25s ease, filter 0.25s ease;
+}
+
+.nav-item span {
+  transition: transform 0.25s ease, color 0.25s ease;
+}
+
+/* Efeito Glow / Shimmer sutil deslizante ao passar o mouse */
+.nav-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.12), transparent);
+  transition: left 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+/* Indicador lateral luminoso animado */
+.nav-item::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%) scaleY(0);
+  width: 4px;
+  height: 60%;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(180deg, #38bdf8, #0284c7);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.8), 0 0 20px rgba(2, 132, 199, 0.4);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+  opacity: 0;
+}
+
+/* HOVER: Fluidez, elevação elegante, glow e microinteração no ícone */
 .nav-item:hover {
-  background-color: var(--bg-tertiary);
-  color: var(--text-primary);
-  transform: translateX(4px);
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.16) 0%, rgba(14, 165, 233, 0.08) 100%);
+  color: #ffffff;
+  border-color: rgba(56, 189, 248, 0.35);
+  transform: translateX(6px) scale(1.015);
+  box-shadow: 0 4px 18px rgba(2, 132, 199, 0.22), inset 0 0 12px rgba(56, 189, 248, 0.08);
 }
 
+.nav-item:hover::before {
+  left: 100%;
+}
+
+.nav-item:hover::after {
+  transform: translateY(-50%) scaleY(1);
+  opacity: 0.85;
+}
+
+.nav-item:hover i {
+  color: #38bdf8;
+  transform: scale(1.22) rotate(-4deg);
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.65));
+}
+
+.nav-item:hover span {
+  transform: translateX(2px);
+  color: #f0f9ff;
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+}
+
+/* ITEM ATIVO COM PRESENÇA PREMIUM */
 .nav-item.active {
-  background: linear-gradient(135deg, rgba(0, 100, 255, 0.15), rgba(0, 100, 255, 0.05));
-  color: var(--color-primary);
-  border-left: 3px solid var(--color-primary);
-  font-weight: 600;
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.25) 0%, rgba(3, 105, 161, 0.15) 100%);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  font-weight: 700;
+  box-shadow: 0 4px 20px rgba(2, 132, 199, 0.3), inset 0 0 16px rgba(56, 189, 248, 0.12);
+}
+
+.nav-item.active::after {
+  transform: translateY(-50%) scaleY(1);
+  opacity: 1;
+  height: 70%;
+  background: linear-gradient(180deg, #38bdf8, #0284c7);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.95);
+}
+
+.nav-item.active i {
+  color: #38bdf8;
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.6));
+}
+
+.nav-item.active:hover {
+  transform: translateX(4px) scale(1.01);
+  border-color: rgba(56, 189, 248, 0.6);
+  box-shadow: 0 6px 24px rgba(2, 132, 199, 0.35);
 }
 
 /* --- HEADER --- */
@@ -3340,12 +3430,19 @@ body.light-theme {
   color: #52525b;
 }
 .light-theme .nav-item:hover {
-  background-color: rgba(2, 132, 199, 0.06);
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.12) 0%, rgba(14, 165, 233, 0.05) 100%);
   color: #0284c7;
+  border-color: rgba(2, 132, 199, 0.25);
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.12);
+}
+.light-theme .nav-item:hover i {
+  color: #0284c7;
+  filter: drop-shadow(0 0 6px rgba(2, 132, 199, 0.4));
 }
 .light-theme .nav-item.active {
-  background: linear-gradient(135deg, rgba(2, 132, 199, 0.1), rgba(2, 132, 199, 0.03));
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.14), rgba(2, 132, 199, 0.05));
   color: #0284c7;
+  border: 1px solid rgba(2, 132, 199, 0.35);
   border-left: 3px solid #0284c7;
 }
 
