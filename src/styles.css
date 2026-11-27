@@ -6571,78 +6571,24 @@ body.hn-flow-dock-preview-left .modal-content {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
-/* Botão de ação pulsante & feedback tátil com efeito elástico premium */
+/* Botão de ação pulsante: resposta instantânea e limpa ao clique */
 .btn-next-step-pulse {
   position: relative;
   overflow: hidden;
-  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
-              box-shadow 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
-              filter 0.2s ease,
-              background 0.3s ease !important;
-  will-change: transform, box-shadow;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease !important;
 }
 
 .btn-next-step-pulse:hover {
-  transform: translateY(-2px) scale(1.02) !important;
-  box-shadow: 0 10px 24px rgba(16, 185, 129, 0.45), 0 0 16px rgba(16, 185, 129, 0.35) !important;
-  filter: brightness(1.08) !important;
+  transform: translateY(-1.5px) !important;
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.4) !important;
+  filter: brightness(1.05) !important;
 }
 
-.btn-next-step-pulse:active,
-.btn-next-step-pulse.clicked-press {
-  transform: translateY(1px) scale(0.97) !important;
-  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35), inset 0 2px 4px rgba(0, 0, 0, 0.25) !important;
-  filter: brightness(0.95) !important;
-  transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.1s ease !important;
-}
-
-/* Feedback tátil suave no card ao clicar na ação */
-#hn-flow-guide.card-action-executing {
-  animation: cardActionSmoothSwell 0.45s cubic-bezier(0.25, 1, 0.5, 1) forwards !important;
-}
-
-@keyframes cardActionSmoothSwell {
-  0% {
-    transform: scale(1);
-    box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.75);
-  }
-  30% {
-    transform: scale(0.988) translateY(2px);
-    box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.6), 0 0 20px rgba(16, 185, 129, 0.35);
-  }
-  70% {
-    transform: scale(1.01) translateY(-2px);
-    box-shadow: 0 28px 56px -10px rgba(0, 0, 0, 0.8), 0 0 28px rgba(16, 185, 129, 0.45);
-  }
-  100% {
-    transform: scale(1) translateY(0);
-    box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.75);
-  }
-}
-
-/* Efeito de onda suave (Ripple) ao clicar */
-.hn-action-ripple {
-  position: absolute;
-  border-radius: 50%;
-  transform: scale(0);
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.15) 60%, transparent 100%);
-  animation: hnActionRippleAnim 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
-  pointer-events: none;
-  z-index: 10;
-}
-
-@keyframes hnActionRippleAnim {
-  0% {
-    transform: scale(0);
-    opacity: 0.85;
-  }
-  60% {
-    opacity: 0.4;
-  }
-  100% {
-    transform: scale(3.2);
-    opacity: 0;
-  }
+.btn-next-step-pulse:active {
+  transform: translateY(0.5px) scale(0.99) !important;
+  box-shadow: 0 2px 6px rgba(16, 185, 129, 0.3) !important;
+  filter: brightness(0.96) !important;
+  transition: none !important;
 }
 
 .btn-next-step-pulse::after {
