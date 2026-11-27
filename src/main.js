@@ -6115,14 +6115,71 @@ function renderAppStructure() {
     </div>
   `;
 
-  // Registrar eventos de clique na navegação
+  // Registrar eventos de clique e rastro elástico na navegação
+  const navMenu = document.querySelector('.nav-menu');
+  let elasticConnector = document.querySelector('.sidebar-elastic-connector');
+  if (navMenu && !elasticConnector) {
+    elasticConnector = document.createElement('div');
+    elasticConnector.className = 'sidebar-elastic-connector';
+    navMenu.appendChild(elasticConnector);
+  }
+
+  let anchorItem = null;
+
+  const updateElasticConnector = (startEl, endEl, isSnapping = false) => {
+    if (!elasticConnector || !navMenu || !startEl) return;
+    const menuRect = navMenu.getBoundingClientRect();
+    const startRect = startEl.getBoundingClientRect();
+    const endRect = (endEl || startEl).getBoundingClientRect();
+
+    const topPos = Math.min(startRect.top, endRect.top) - menuRect.top + 8;
+    const bottomPos = Math.max(startRect.bottom, endRect.bottom) - menuRect.top - 8;
+    const height = Math.max(bottomPos - topPos, 28);
+
+    if (isSnapping) {
+      elasticConnector.classList.add('snapping');
+    } else {
+      elasticConnector.classList.remove('snapping');
+    }
+
+    elasticConnector.style.top = `${topPos}px`;
+    elasticConnector.style.height = `${height}px`;
+    elasticConnector.classList.add('active');
+  };
+
+  const syncActiveConnector = () => {
+    const activeItem = document.querySelector('.nav-item.active');
+    if (activeItem) {
+      anchorItem = activeItem;
+      updateElasticConnector(activeItem, activeItem, true);
+    } else if (elasticConnector) {
+      elasticConnector.classList.remove('active');
+    }
+  };
+
   document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('mouseenter', () => {
+      if (!anchorItem) {
+        anchorItem = document.querySelector('.nav-item.active') || item;
+      }
+      updateElasticConnector(anchorItem, item, false);
+    });
+
     item.addEventListener('click', (e) => {
       e.preventDefault();
+      anchorItem = item;
+      updateElasticConnector(item, item, true);
       const targetTab = item.getAttribute('data-tab');
       switchTab(targetTab);
     });
   });
+
+  navMenu?.addEventListener('mouseleave', () => {
+    syncActiveConnector();
+  });
+
+  // Inicializar o conector na aba ativa
+  setTimeout(syncActiveConnector, 100);
 
   // Botão de alternar tema
   const themeToggle = document.getElementById('btn-theme-toggle');
@@ -6871,6 +6928,21 @@ function switchTab(tabName, isBack = false) {
       item.classList.remove('active');
     }
   });
+
+  // Reancorar e contrair o feixe elástico na aba ativada
+  const activeNavEl = document.querySelector(`.nav-item[data-tab="${tabName}"]`);
+  const elasticEl = document.querySelector('.sidebar-elastic-connector');
+  const navMenuEl = document.querySelector('.nav-menu');
+  if (activeNavEl && elasticEl && navMenuEl) {
+    const menuRect = navMenuEl.getBoundingClientRect();
+    const activeRect = activeNavEl.getBoundingClientRect();
+    const topPos = activeRect.top - menuRect.top + 8;
+    const height = Math.max(activeRect.height - 16, 28);
+    elasticEl.classList.add('snapping');
+    elasticEl.style.top = `${topPos}px`;
+    elasticEl.style.height = `${height}px`;
+    elasticEl.classList.add('active');
+  }
 
   // Atualiza o título do cabeçalho e da aba do navegador
   const label = tabLabels[tabName] || (tabName.charAt(0).toUpperCase() + tabName.slice(1));
