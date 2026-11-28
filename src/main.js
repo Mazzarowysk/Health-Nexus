@@ -894,7 +894,6 @@ function evaluateClinicalPossibilities(patient, activeTab) {
 
         if (targetReq && targetReq.patientName) {
           const pName = targetReq.patientName;
-          const firstName = pName.split(' ')[0] || pName;
           const safePName = pName.replace(/'/g, "\\'");
           const safeReqId = String(targetReq.id).replace(/'/g, "\\'");
           const itemIdx = targetReq.items ? targetReq.items.findIndex(i => (i.status || targetReq.status || 'Solicitado') !== 'Concluído') : 0;
@@ -907,16 +906,16 @@ function evaluateClinicalPossibilities(patient, activeTab) {
 
           return {
             currentStage: 3,
-            stageName: `${isEmergency ? 'Emergência' : 'Fila SADT'}: ${firstName}`,
+            stageName: `${isEmergency ? 'Emergência' : 'Fila SADT'}: ${pName}`,
             actionBadge: isEmergency ? '🚨 IA: Alerta de Emergência Crítica' : '🤖 IA Clínica: Prioridade Diagnóstica',
             orderWarning: isEmergency ? {
               badge: '🚨 Prioridade Crítica (SADT)',
               msg: 'Exame de Emergência com risco assistencial pendente de laudo no SADT. Priorize a liberação técnica para respaldar a conduta médica no PEP.'
             } : null,
             primaryAction: {
-              title: `🔬 Laudar ${firstName} (${priLabel})`,
+              title: `🔬 Laudar ${pName} (${priLabel})`,
               desc: `<strong>Recomendação Nexus AI:</strong> <strong>${pName}</strong> (${sector}) está com o pedido de <strong>${examName}</strong> pendente (${timeText}). A IA priorizou este atendimento por criticidade assistencial entre os ${waitingPatientsCount} paciente(s) na fila do SADT.`,
-              btnText: `🔬 Digitar Laudo de ${firstName} ➔`,
+              btnText: `🔬 Digitar Laudo de ${pName} ➔`,
               btnBg: isEmergency ? 'linear-gradient(135deg, #ef4444, #dc2626)' : 'linear-gradient(135deg, #0284c7, #0369a1)',
               onClick: `(function(){
                 if (typeof window.setActivePatientContext === 'function') {
@@ -929,22 +928,20 @@ function evaluateClinicalPossibilities(patient, activeTab) {
                 }
                 if (typeof window.openExamResultModal === 'function') {
                   window.openExamResultModal('${safeReqId}', ${validIdx});
-                } else {
-                  // Fallback: tentar acionar o botão de laudo direto no card
-                  const cardBtn = document.querySelector('.btn-item-result[data-req="${safeReqId}"], .btn-item-result');
-                  if (cardBtn) {
-                    cardBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    cardBtn.click();
-                  } else if (typeof window.switchTab === 'function') {
-                    window.switchTab('exames');
-                  }
+                } else if (typeof window.switchTab === 'function') {
+                  window.switchTab('exames');
+                  setTimeout(function(){
+                    if (typeof window.openExamResultModal === 'function') {
+                      window.openExamResultModal('${safeReqId}', ${validIdx});
+                    }
+                  }, 150);
                 }
               })()`,
               icon: isEmergency ? '🚨' : '🔬'
             },
             alternatives: [
-              { label: `Aceitar Pedido (${firstName})`, icon: '✍️', onClick: `(function(){ const b = document.querySelector('.btn-accept-all[data-req="${safeReqId}"]'); if (b) b.click(); else if (typeof window.acceptRequest === 'function') window.acceptRequest('${safeReqId}'); })()` },
-              { label: `Chamar ${firstName} na TV`, icon: '📺', onClick: `window._tvQuickCall ? window._tvQuickCall('${safePName}', 'Amarelo', 'Exames / Raio-X') : window.switchTab('tv_panel')` },
+              { label: `Aceitar Pedido (${pName})`, icon: '✍️', onClick: `(function(){ const b = document.querySelector('.btn-accept-all[data-req="${safeReqId}"]'); if (b) b.click(); else if (typeof window.acceptRequest === 'function') window.acceptRequest('${safeReqId}'); })()` },
+              { label: `Chamar ${pName} na TV`, icon: '📺', onClick: `window._tvQuickCall ? window._tvQuickCall('${safePName}', 'Amarelo', 'Exames / Raio-X') : window.switchTab('tv_panel')` },
               { label: 'Consultórios & PEP', icon: '👨‍⚕️', onClick: "window.switchTab('consultorios')" },
               { label: 'Sala de Observação', icon: '🛏️', onClick: "window.switchTab('observacao')" }
             ]

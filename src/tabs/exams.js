@@ -841,13 +841,13 @@ Exame radiográfico dentro dos limites da normalidade.`
     // Atualizar no banco local
     try {
       const fullDB = window.localDB.getFullDB ? window.localDB.getFullDB() : {};
-      const currentReq = (fullDB.exam_requests || []).find(r => r.id === reqId);
-      if (currentReq && currentReq.items && currentReq.items[itemIndex]) {
-        currentReq.items[itemIndex].status = 'Concluído';
-        currentReq.items[itemIndex].result = resultText;
-        currentReq.items[itemIndex].conclusion = conclusion;
-        currentReq.items[itemIndex].resultDate = new Date().toISOString();
-        currentReq.items[itemIndex].resultProfessional = prof;
+      const currentReq = (fullDB.exam_requests || []).find(r => String(r.id) === String(req.id));
+      if (currentReq && currentReq.items && currentReq.items[targetIdx]) {
+        currentReq.items[targetIdx].status = 'Concluído';
+        currentReq.items[targetIdx].result = resultText;
+        currentReq.items[targetIdx].conclusion = conclusion;
+        currentReq.items[targetIdx].resultDate = new Date().toISOString();
+        currentReq.items[targetIdx].resultProfessional = prof;
 
         // Se todos os itens foram concluídos, o pedido todo fica como Concluído
         const allDone = currentReq.items.every(i => i.status === 'Concluído');
@@ -857,7 +857,7 @@ Exame radiográfico dentro dos limites da normalidade.`
           currentReq.completed_by = prof;
         }
 
-        window.localDB.update('exam_requests', reqId, currentReq);
+        window.localDB.update('exam_requests', currentReq.id, currentReq);
 
         // Se todos os exames foram liberados, sinaliza o encontro do paciente
         if (allDone && currentReq.encounterId) {
