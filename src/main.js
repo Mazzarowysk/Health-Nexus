@@ -1312,12 +1312,23 @@ function evaluateClinicalPossibilities(patient, activeTab) {
           badge: '⚠️ Limite de Permanência Excedido (>12h)',
           msg: `O paciente <strong>${effectivePName}</strong> ultrapassou o tempo regulamentar de observação no PS (<strong>${obsDurationText}</strong>). Conforme a Resolução CFM nº 2.079/14, deve-se deliberar entre internação hospitalar ou alta médica.`,
           correctiveAction: {
-            label: '🛏️ Solicitar Internação Imediata ➔',
-            onClick: `window.requestAdmitBed ? window.requestAdmitBed('${targetEncId}', '${effectiveSafeEsc}', '${targetEncId}') : window.switchTab('leitos')`
+            label: `🛏️ Solicitar Internação de ${effectivePName} ➔`,
+            onClick: `(function(){
+              if (typeof window.openAdmitBedModal === 'function') {
+                window.openAdmitBedModal('${targetEncId}', '${effectiveSafeEsc}', '${targetEncId}');
+              } else if (typeof window.switchTab === 'function') {
+                window.switchTab('leitos');
+                setTimeout(function(){
+                  if (typeof window.openAdmitBedModal === 'function') {
+                    window.openAdmitBedModal('${targetEncId}', '${effectiveSafeEsc}', '${targetEncId}');
+                  }
+                }, 150);
+              }
+            })()`
           }
         },
         primaryAction: {
-          title: `⚠️ Reavaliação CFM 12h: Definir Conduta de ${effectiveFirst}`,
+          title: `⚠️ Reavaliação CFM 12h: Definir Conduta de ${effectivePName}`,
           desc: `
             <div style="font-size: 0.76rem; line-height: 1.45; color: #cbd5e1;">
               <div style="background: rgba(245,158,11,0.15); border-left: 3px solid #f59e0b; border-radius: 6px; padding: 6px 10px; margin-bottom: 8px; color: #fde68a;">
@@ -1334,9 +1345,20 @@ function evaluateClinicalPossibilities(patient, activeTab) {
               </div>
             </div>
           `,
-          btnText: `🛏️ Internar em Leito Hospitalar (Agravo) ➔`,
+          btnText: `🛏️ Internar ${effectivePName} em Leito Hospitalar (Agravo) ➔`,
           btnBg: 'linear-gradient(135deg, #ef4444, #b91c1c)',
-          onClick: `window.requestAdmitBed ? window.requestAdmitBed('${targetEncId}', '${effectiveSafeEsc}', '${targetEncId}') : window.switchTab('leitos')`,
+          onClick: `(function(){
+            if (typeof window.openAdmitBedModal === 'function') {
+              window.openAdmitBedModal('${targetEncId}', '${effectiveSafeEsc}', '${targetEncId}');
+            } else if (typeof window.switchTab === 'function') {
+              window.switchTab('leitos');
+              setTimeout(function(){
+                if (typeof window.openAdmitBedModal === 'function') {
+                  window.openAdmitBedModal('${targetEncId}', '${effectiveSafeEsc}', '${targetEncId}');
+                }
+              }, 150);
+            }
+          })()`,
           icon: '🛏️'
         },
         alternatives: [
@@ -2094,11 +2116,34 @@ function evaluateClinicalPossibilities(patient, activeTab) {
           stageName: 'Internação Hospitalar',
           orderWarning,
           primaryAction: {
-            title: `🛏️ Alocar ${firstName} em Leito Hospitalar`,
-            desc: `Paciente ${pName} (${colorDisplay}) avaliado clinicamente. Abra o formulário de admissão para destinar um leito vago na enfermaria ou UTI.`,
-            btnText: `🛏️ Internar ${firstName} em Leito Agora ➔`,
+            title: `🛏️ Alocar ${pName} em Leito Hospitalar`,
+            desc: `Paciente <strong>${pName}</strong> (${colorDisplay}) avaliado(a) clinicamente. Abra o formulário de admissão para destinar um leito vago na enfermaria ou UTI.`,
+            btnText: `🛏️ Internar ${pName} em Leito Agora ➔`,
             btnBg: 'linear-gradient(135deg, #059669, #047857)',
-            onClick: `window.openAdmitBedModal ? window.openAdmitBedModal('${patient.id || ''}', '${safePNameEsc}', '${patient.encounterId || ''}') : (document.getElementById('btn-open-admit-modal') && document.getElementById('btn-open-admit-modal').click())`,
+            onClick: `(function(){
+              if (typeof window.setActivePatientContext === 'function') {
+                window.setActivePatientContext({
+                  id: '${patient.id || ''}',
+                  fullName: '${safePNameEsc}',
+                  patientName: '${safePNameEsc}',
+                  status: 'Aguardando_Leito',
+                  encounterId: '${patient.encounterId || ''}'
+                });
+              }
+              if (typeof window.openAdmitBedModal === 'function') {
+                window.openAdmitBedModal('${patient.id || ''}', '${safePNameEsc}', '${patient.encounterId || ''}');
+              } else if (typeof window.switchTab === 'function') {
+                window.switchTab('leitos');
+                setTimeout(function() {
+                  if (typeof window.openAdmitBedModal === 'function') {
+                    window.openAdmitBedModal('${patient.id || ''}', '${safePNameEsc}', '${patient.encounterId || ''}');
+                  } else {
+                    const btn = document.getElementById('btn-open-admit-modal');
+                    if (btn) btn.click();
+                  }
+                }, 150);
+              }
+            })()`,
             icon: '🛏️'
           },
           alternatives: [
@@ -2686,7 +2731,7 @@ window.closeAllActiveModals = function() {
   });
 
   document.querySelectorAll('.modal-overlay:not(#loading-modal)').forEach(el => {
-    if (el.id !== 'triage-modal' && el.id !== 'patient-modal' && el.id !== 'patient-modal-overlay') {
+    if (el.id !== 'triage-modal' && el.id !== 'patient-modal' && el.id !== 'patient-modal-overlay' && el.id !== 'modal-admit-bed' && el.id !== 'modal-doctor' && el.id !== 'modal-appointment') {
       el.remove();
     } else {
       el.style.display = 'none';

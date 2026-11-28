@@ -548,8 +548,17 @@ async function renderLeitosTab() {
     }
   };
 
-  window.openAdmitBedModal = function(patientId = null, patientName = '', encounterId = null, bedId = null) {
-    const modal = document.getElementById('modal-admit-bed');
+  window.openAdmitBedModal = async function(patientId = null, patientName = '', encounterId = null, bedId = null) {
+    let modal = document.getElementById('modal-admit-bed');
+    if (!modal) {
+      // Se o modal não existir no DOM (ex.: guia acionado antes da aba leitos), renderiza a aba leitos primeiro
+      if (typeof window.switchTab === 'function') {
+        window.switchTab('leitos');
+      } else if (typeof renderLeitosTab === 'function') {
+        await renderLeitosTab();
+      }
+      modal = document.getElementById('modal-admit-bed');
+    }
     if (!modal) return;
     modal.style.display = 'flex';
     if (encounterId) {
@@ -560,6 +569,27 @@ async function renderLeitosTab() {
       const bSelect = document.getElementById('admit-bed-id');
       if (bSelect) bSelect.value = bedId;
     }
+
+    // Garantir que os leitos disponíveis estejam populados no select
+    const bSelect = document.getElementById('admit-bed-id');
+    if (bSelect && (bSelect.options.length <= 1 || bSelect.options[0]?.text?.includes('Carregando'))) {
+      try {
+        const bedsRes = await apiFetch(`${API_URL}/beds`);
+        if (bedsRes.ok) {
+          const bedsData = await bedsRes.json();
+          const allBeds = Array.isArray(bedsData) ? bedsData : (bedsData.data || []);
+          const vagosList = allBeds.filter(b => b.status === 'Vago');
+          if (vagosList.length === 0) {
+            bSelect.innerHTML = '<option value="">Sem leitos vagos no momento</option>';
+          } else {
+            bSelect.innerHTML = '<option value="">Selecione o leito...</option>' + 
+              vagosList.map(b => `<option value="${b.id}">${b.bedNumber} — ${b.sector}</option>`).join('');
+            if (bedId) bSelect.value = bedId;
+          }
+        }
+      } catch (_) {}
+    }
+
     loadPatientsModal(patientId, patientName);
     if (typeof window.createSmartFlowGuideCard === 'function') {
       window.createSmartFlowGuideCard('leitos');
@@ -1234,3 +1264,17 @@ window.openBedDetailsModal = async function(bedId) {
 };
 
 window.renderLeitosTab = renderLeitosTab;
+
+// Auto-inicialização global de segurança caso o modal precise ser acionado de outras abas ou do card flutuante
+if (!window.openAdmitBedModal) {
+  window.openAdmitBedModal = async function(patientId = null, patientName = '', encounterId = null, bedId = null) {
+    if (typeof window.switchTab === 'function') {
+      window.switchTab('leitos');
+      setTimeout(() => {
+        if (typeof window.openAdmitBedModal === 'function') {
+          window.openAdmitBedModal(patientId, patientName, encounterId, bedId);
+        }
+      }, 150);
+    }
+  };
+}
