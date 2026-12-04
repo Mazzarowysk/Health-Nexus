@@ -31,6 +31,7 @@ stateDiagram-v2
 2.  **Valores de Referência Dinâmicos**: Os valores de referência para os exames (ex: Hemograma, Creatinina, Colesterol) devem ser definidos no banco de dados com base na idade (faixa etária) e gênero biológico do paciente.
 3.  **Alertas de Valores de Pânico**: Caso o resultado digitado ou recebido do aparelho esteja em nível crítico de pânico (ex: Potássio < 2.5 mEq/L ou > 6.0 mEq/L), o sistema deve emitir um alerta visual piscante na tela do validador e enviar imediatamente uma notificação prioritária (via WebSocket) para o prontuário do paciente (PEP) e para o enfermeiro do setor.
 4.  **Interfaceamento**: O módulo deve possuir suporte a protocolos padrão ASTM ou HL7 para ler os dados de saída diretamente dos equipamentos laboratoriais automáticos de hematologia e bioquímica, evitando erros humanos de digitação.
+5.  **Priorização Clínica por IA (Nexus AI no Guia de Fluxo — v2.9.44)**: Na aba de Exames & Laboratório (SADT), o card flutuante de governança analisa automaticamente todos os pedidos pendentes, ordena por gravidade clínica (`Emergência` > `Urgente` > `Rotina`) e maior tempo de espera, exibe o nome completo do paciente prioritário e oferece abertura direta do modal de digitação de laudo em 1 clique.
 
 ---
 

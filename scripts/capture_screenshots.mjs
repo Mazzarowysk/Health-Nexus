@@ -3,33 +3,18 @@ import path from 'path';
 import puppeteer from 'puppeteer';
 
 /**
- * Script de Captura Automatizada de Screenshots Reais (Health Nexus v2.8.0)
- * CORREÇÃO ANTI-BLUR:
- * - Injeta CSS persistente para suprimir TODOS os overlays/modais via display:none
- * - Sobrescreve window.showSyncPromptModal para que não abra nunca durante capturas
- * - Remove agressivamente o elemento #sync-prompt-modal e .modal-overlay pelo ID/classe exata
+ * Script de Captura Automatizada de Screenshots Reais (Health Nexus v2.9.44)
+ * - Injeta CSS persistente para suprimir apenas o modal de sincronização (#sync-prompt-modal)
+ * - Preserva modais clínicos abertos intencionalmente para print (PEP, Consulta Dinâmica, Etiquetas, Internação)
  */
 
-/**
- * Injeta proteção permanente contra o modal de sincronização.
- * Executado UMA VEZ após o carregamento da página — persiste para todas as abas.
- */
 async function injectModalSuppressor(page) {
   await page.evaluate(() => {
-    // ── 1. CSS PERMANENTE: oculta qualquer overlay e backdrop ──────────────────
     const style = document.createElement('style');
     style.id = '__screenshot-suppressor__';
     style.textContent = `
-      /* Suprime overlay de sincronização (id exato do sync.js) */
       #sync-prompt-modal { display: none !important; }
-
-      /* Suprime qualquer .modal-overlay customizado */
-      .modal-overlay { display: none !important; }
-
-      /* Suprime backdrop do Bootstrap */
       .modal-backdrop { display: none !important; }
-
-      /* Garante que o body não trave o scroll */
       body.modal-open {
         overflow: auto !important;
         padding-right: 0 !important;
@@ -158,20 +143,24 @@ export async function captureScreenshots() {
   console.log('✓ Página limpa de overlays. Iniciando capturas...');
 
   const tabs = [
-    { id: 'dashboard',     name: '01-dashboard.png',           selector: '.stat-card, .metric-card, table, canvas' },
-    { id: 'pacientes',     name: '02-pacientes.png',            selector: 'table tbody tr, .patient-card, .btn-primary' },
-    { id: 'atendimento',   name: '03-triagem-kanban.png',       selector: '.kanban-col, .card-patient, table' },
-    { id: 'consultorios',  name: '04-consultorios.png',         selector: '.doctor-room, .queue-item, table' },
-    { id: 'leitos',        name: '05-censo-leitos.png',         selector: '.bed-card, .ward-section, table' },
-    { id: 'kanban',        name: '06-kanban-internacao.png',    selector: '.kanban-column, .kanban-card, table' },
-    { id: 'farmacia',      name: '07-farmacia.png',             selector: 'table tbody tr, .prescription-card, .badge' },
-    { id: 'financeiro',    name: '08-faturamento-tiss.png',     selector: 'table tbody tr, .bill-card, .stat-item' },
-    { id: 'tv_panel',      name: '09-painel-tv.png',            selector: '.tv-header, .current-call, .history-list' },
-    { id: 'estagnacao',    name: '10-estagnacao.png',           selector: '.sla-card, .gauge-box, table' },
-    { id: 'medicos',       name: '12-medicos.png',              selector: 'table tbody tr, .doctor-card' },
-    { id: 'agenda',        name: '13-agenda.png',               selector: '.calendar-grid, .appointment-slot, table' },
-    { id: 'relatorios',    name: '14-relatorios.png',           selector: '.report-card, .chart-box, table' },
-    { id: 'configuracoes', name: '15-configuracoes.png',        selector: '.config-form, .settings-group' }
+    { id: 'dashboard',     name: '01-dashboard.png',               selector: '.stat-card, .metric-card, table, canvas' },
+    { id: 'pacientes',     name: '02-pacientes.png',                selector: 'table tbody tr, .patient-card, .btn-primary' },
+    { id: 'atendimento',   name: '03-triagem-kanban.png',           selector: '.kanban-col, .card-patient, table' },
+    { id: 'consultorios',  name: '04-consultorios.png',             selector: '.doctor-room, .queue-item, table' },
+    { id: 'leitos',        name: '05-censo-leitos.png',             selector: '.bed-card, .ward-section, table' },
+    { id: 'kanban',        name: '06-kanban-internacao.png',        selector: '.kanban-column, .kanban-card, table' },
+    { id: 'farmacia',      name: '07-farmacia.png',                 selector: 'table tbody tr, .prescription-card, .badge' },
+    { id: 'tiss',          name: '08-faturamento-tiss.png',         selector: 'table tbody tr, .card, .btn-primary' },
+    { id: 'tv_panel',      name: '09-painel-tv.png',                selector: '.tv-header, .current-call, .history-list' },
+    { id: 'estagnacao',    name: '10-estagnacao.png',               selector: '.sla-card, .gauge-box, table' },
+    { id: 'medicos',       name: '12-medicos.png',                  selector: 'table tbody tr, .doctor-card' },
+    { id: 'agenda',        name: '13-agenda.png',                   selector: '.calendar-grid, .appointment-slot, table' },
+    { id: 'relatorios',    name: '14-relatorios.png',               selector: '.report-card, .chart-box, table' },
+    { id: 'configuracoes', name: '15-configuracoes.png',            selector: '.config-form, .settings-group' },
+    { id: 'exames',        name: '19-exames-laboratorio-sadt.png',  selector: '.card, table, .btn-primary' },
+    { id: 'observacao',    name: '20-sala-observacao-ps.png',       selector: '#obs-beds-grid, .card, table' },
+    { id: 'escalas',       name: '21-escalas-trabalho.png',         selector: '.card, table, .btn-primary' },
+    { id: 'financeiro',    name: '22-financeiro.png',               selector: 'table tbody tr, .bill-card, .stat-item' }
   ];
 
   for (const t of tabs) {
@@ -300,6 +289,28 @@ export async function captureScreenshots() {
   await page.screenshot({ path: pimacoFile });
   fs.copyFileSync(pimacoFile, path.join(docDir, '18-etiquetas-pimaco.png'));
   console.log('✓ Salvo: 18-etiquetas-pimaco.png');
+
+  // ── Captura especial: Modal de Internação em Leito via Guia de Fluxo ──────
+  console.log('Capturando Modal de Internação em Leito (23-modal-internacao-leito.png)...');
+  await page.evaluate(() => {
+    if (typeof window.closeAllActiveModals === 'function') window.closeAllActiveModals();
+    if (typeof window.switchTab === 'function') window.switchTab('leitos');
+  });
+  await new Promise(r => setTimeout(r, 900));
+  await page.evaluate(() => {
+    if (typeof window.openAdmitBedModal === 'function') {
+      window.openAdmitBedModal(null, 'Camila Freitas Dias');
+    } else {
+      const btn = document.getElementById('btn-open-admit-modal');
+      if (btn) btn.click();
+    }
+  });
+  await new Promise(r => setTimeout(r, 1000));
+
+  const admitModalFile = path.join(outDir, '23-modal-internacao-leito.png');
+  await page.screenshot({ path: admitModalFile });
+  fs.copyFileSync(admitModalFile, path.join(docDir, '23-modal-internacao-leito.png'));
+  console.log('✓ Salvo: 23-modal-internacao-leito.png');
 
   await browser.close();
   console.log('--- ETAPA 1 CONCLUÍDA: TODOS OS PRINTS FORAM CAPTURADOS COM SUCESSO ---');

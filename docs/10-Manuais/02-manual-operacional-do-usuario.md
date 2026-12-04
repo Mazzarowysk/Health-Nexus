@@ -1,11 +1,11 @@
-# 📘 Manual do Usuário Completo & Guia Operacional — Health Nexus (v2.9.10)
+# 📘 Manual do Usuário Completo & Guia Operacional — Health Nexus (v2.9.44)
 
-> **Health Nexus v2.9.10 — Gestão Hospitalar, Suporte Clínico Integrado & Faturamento TISS 4.01**  
-> Guia operacional e prático para equipes de recepção, enfermagem, médicos, farmácia e faturamento: telas, fluxos de atendimento, apoio à decisão clínica (CDSS), alertas de segurança medicamentosa, protocolos de emergência, prontuário eletrônico (PEP), gestão de leitos e fechamento de contas TISS/TUSS.
+> **Health Nexus v2.9.44 — Gestão Hospitalar, Suporte Clínico Integrado & Faturamento TISS 4.01**  
+> Guia operacional prático para equipes de recepção, enfermagem, médicos, laboratório, farmácia e faturamento: telas, fluxos de atendimento, apoio à decisão clínica (CDSS), priorização inteligente com **Nexus AI** no Guia de Fluxo, alertas de segurança medicamentosa, protocolos de emergência, prontuário eletrônico (PEP), central completa de Exames & Laboratório (SADT), Sala de Observação do PS (Resolução CFM nº 2.079/14), gestão de leitos com internação direta pelo card flutuante, Escalas de Trabalho com exportação em PDF oficial, Consulta Dinâmica multi-modalidade, emissão de etiquetas hospitalares (rolo térmico contínuo e cartelas Pimaco 6180/6281), Kanban de internação e faturamento TISS v4.01. Homologado com 100% dos módulos operacionais e 23 capturas atualizadas do sistema em produção.
 
 ---
 
-## 🗺️ Fluxograma Geral Integrado do Fluxo Hospitalar (v2.8.0)
+## 🗺️ Fluxograma Geral Integrado do Fluxo Hospitalar (v2.9.44)
 
 O fluxograma abaixo mapeia a correlação contínua entre as etapas assistenciais e operacionais da plataforma Health Nexus:
 
@@ -53,6 +53,7 @@ flowchart TD
 | **11** | **Escalas de Trabalho** | Gestão de plantões de Médicos e Enfermeiros | Sub-abas dedicadas, turnos (6h, 12h, 24h, 12x36), garantia de plantão ativado para HOJE. | Gestão de Enfermagem e Médica |
 | **12** | **Farmácia & Estoque** | Controle de estoque de medicamentos e insumos | Pesquisa global de fármacos em tempo real via OpenFDA / ANVISA por princípio ativo. | Farmacêuticos, Master |
 | **13** | **Faturamento TISS / ANS** | Emissão de lotes XML TISS v4.01.00 e auditoria TUSS | Motor Anti-Glosa, verificação de carência e validação de procedimentos TUSS. | Faturamento, Financeiro, Master |
+| **14** | **Exames & Laboratório** | Central SADT: recebimento, aceite técnico, laudos e analytics | Ciclo fechado de exames, aceite individual/lote, laudo descritivo e relatórios por setor/médico. | Laboratório, Radiologia, Biomédico, Médico, Master |
 
 ---
 
@@ -69,6 +70,10 @@ flowchart TD
   - 3.2. [Motor CDSS & Alertas de Interações Medicamentosas](#sec-3-2)
   - 3.3. [Autocomplete CID-10](#sec-3-3)
   - 3.4. [Assinatura Eletrônica, Hash SHA-256 e QR Code CFM](#sec-3-4)
+  - 3.5. [Solicitação Estruturada de Exames & Previsão Clínica por IA (CPOE)](#sec-3-5)
+    - 3.5.1. [Para Onde Vão os Exames Solicitados e Como Acompanhá-los](#sec-3-5-1)
+    - 3.5.2. [Prevenção de Alta Indevida & Novo Desfecho: Aguardar Resultados de Exames](#sec-3-5-2)
+    - 3.5.3. [Exames Diagnósticos no PDF do Prontuário (PEP) & Botões de Emissão Direta](#sec-3-5-3)
 - 4. [Guia Completo de Todos os Modais do Sistema](#sec-4)
   - 4.1. [Modal de Triagem Manchester](#sec-4-1)
   - 4.2. [Modal de Prescrição & Receituário Médico](#sec-4-2)
@@ -94,7 +99,10 @@ flowchart TD
 - 17. [Tabela de Máscaras, Atalhos & Teclas de Atalho](#sec-17)
 - 18. [Solução de Dúvidas Frequentes & Erros Comuns (FAQ)](#sec-18)
 - 19. [Novas Funcionalidades Avançadas Assistenciais & Tecnológicas (v2.8.0)](#sec-19)
-- 20. [Smart Flow Guide — Adaptação por Aba, Controle de Foco & Desmarcação (v2.9.9) & Painel Lateral Acoplado](#sec-20)
+- 20. [Consulta Dinâmica Multi-Modalidade (Aba Lateral Dedicada), Prontuário Único SUS & Etiquetas Térmicas (v2.9.24)](#sec-20)
+- 21. [Smart Flow Guide — Adaptação por Aba, Controle de Foco & Desmarcação (v2.9.9) & Painel Lateral Acoplado](#sec-21)
+- 22. [Farmácia & Estoque Hospitalar: Catálogo Essencial Abastecido, Circuito Fechado & KPIs em Tempo Real (v2.9.27)](#sec-22)
+- 23. [Central de Exames & Laboratório (SADT): Aceite Técnico, Laudos & Relatórios Gerenciais (v2.9.29)](#sec-23)
 
 ---
 
@@ -219,6 +227,18 @@ A 4ª coluna do Kanban e a aba dedicada **Observação do PS** operam em conform
 
 ---
 
+<h3 id="sec-2-8">2.8. Localizador Universal & Consulta Dinâmica Multi-Modalidade</h3>
+
+O botão **"Consulta Dinâmica"** localizado no cabeçalho da Central de Atendimentos abre a janela de busca avançada em tempo real. Esta ferramenta atende equipes de recepção, acolhimento, enfermagem e coordenação médica:
+
+- **Busca Instantânea:** Digitação reativa por Nome do Paciente, CPF ou Prontuário, com filtragem imediata em milissegundos.
+- **Filtros por Modalidade:** Alternância com um clique entre Ambulatório, Pronto-Socorro / Urgência, Observação, Internação e Pacientes com Alta.
+- **Ações Imediatas:** Cada card de resultado disponibiliza botões para emissão instantânea de etiquetas hospitalares (`🏷️ Imprimir Etiquetas`) e acesso direto ao prontuário (`🩺 Abrir PEP`).
+
+![Figura 2.2: Consulta Dinâmica de Atendimentos Multi-Modalidade — Localizador em Tempo Real e Emissão Rápida](docs/screenshots/17-consulta-dinamica.png)
+
+---
+
 <h2 id="sec-3">3. Prontuário Eletrônico Médico (PEP SOAPE)</h2>
 
 ![Figura 3.1: Prontuário Eletrônico Médico (PEP) — Estrutura SOAPE, MEWS e Prescrição](docs/screenshots/11-prontuario-pep.png)
@@ -328,23 +348,112 @@ O Health Nexus disponibiliza no Prontuário Eletrônico (PEP) um módulo de **Co
 
 1. **Catálogo Multicomplexidade em 4 Eixos Assistenciais:**
    - **🔬 Laboratório de Análises Clínicas:** Hemograma completo, glicemia de jejum, hemoglobina glicada (HbA1c), perfil lipídico, creatinina sérica com estimativa de TFG, ureia, eletrólitos (Na/K/Mg), coagulograma (TAP/INR e TTPA), enzimas cardíacas (Troponina ultrassensível, CK-MB, NT-proBNP), marcadores de sepse (Lactato sérico arterial, hemoculturas em 2 pares), EAS e urocultura com antibiograma.
-   - **🩻 Imagem Convencional & Seccional:** Radiografias de tórax e abdome agudo, ultrassonografia de abdome e vias urinárias, Doppler vascular venoso de membros inferiores e carótidas, mamografia bilateral digital, tomografia computadorizada (crânio sem contraste, tórax, abdome e pelve com contraste, angiotomografia para protocolo TEP ou coronárias) e ressonância magnética (crânio, coluna, colangiorressonância).
+   - **🩻 Imagem Convencional (Raio-X) & Seccional:**
+     - *Radiografia de Tórax (PA e perfil) — Raio-X*: preparo com retirada de objetos metálicos; investigação de pneumonia, derrame pleural, fraturas de costela e infiltrados.
+     - *Radiografia de Abdome agudo / simples — Raio-X*: rotina de abdome agudo obstrutivo ou perfurativo e cálculos radiopacos.
+     - *Radiografia de Coluna (cervical, dorsal ou lombar) — Raio-X*: investigação de dorsalgias, lombalgias agudas, compressões e traumas axiais.
+     - *Radiografia de Membros / Extremidades (ossos e articulações) — Raio-X*: fraturas, contusões, entorses e traumas ortopédicos em ombro, braço, punho, mão, joelho, tornozelo e pé.
+     - *Radiografia de Bacia / Pelve / Quadril — Raio-X*: quedas da própria altura em idosos, fratura de fêmur e bacia.
+     - *Radiografia de Seios da Face — Raio-X*: sinusite aguda/crônica e dores faciais.
+     - *Ultrassonografia*: abdome total, rins e vias urinárias.
+     - *Doppler Vascular*: venoso de membros inferiores (TVP) e arterial de carótidas/vertebrais.
+     - *Mamografia e Densitometria Óssea*: rastreamento de neoplasia de mama e osteoporose.
+     - *Tomografia Computadorizada (TC)*: crânio sem contraste, tórax, abdome e pelve com contraste, angiotomografia para protocolo TEP ou coronárias.
+     - *Ressonância Magnética (RM)*: crânio, coluna vertebral e colangiorressonância.
    - **📈 Métodos Gráficos & Funcionais:** Eletrocardiograma de 12 derivações (ECG), ecocardiograma transtorácico, Holter 24h, MAPA 24h, teste ergométrico, espirometria computadorizada e eletroencefalograma (EEG).
    - **🧬 Alta Complexidade & Medicina de Precisão:** PET-CT oncológico com FDG, cintilografia miocárdica de esforço e repouso, painéis genéticos por NGS (Next-Generation Sequencing), biópsia líquida para DNA tumoral circulante, painéis moleculares RT-PCR multiplex e testes farmacogenéticos (CYP2C19/CYP2D6 para predição de resposta terapêutica individual).
 
-2. **Motor de Sugestões Preditivas Baseado no Histórico do Paciente:**
+2. **Motor de Busca Inteligente com Sinônimos Médicos:**
+   - **Reconhecimento Imediato de Raio-X:** Ao digitar no campo de busca termos como `"raio"`, `"raio-x"`, `"raio x"`, `"raiox"`, `"rx"` ou `"radiografia"`, o sistema exibe instantaneamente todos os exames radiológicos cadastrados.
+   - **Equivalências Médicas Automáticas:** A busca suporta correspondência multi-termos e sinônimos usuais da rotina hospitalar:
+     - `Raio-X` ↔ `RX` ↔ `Radiografia`
+     - `TC` ↔ `Tomografia`
+     - `RM` ↔ `Ressonância`
+     - `USG` ↔ `Ultrassom` ↔ `Ultrassonografia` ↔ `Ecografia`
+     - `ECG` ↔ `Eletrocardiograma` ↔ `Eletro`
+     - `ECO` ↔ `Ecocardiograma`
+     - `EEG` ↔ `Eletroencefalograma`
+   - **Busca por Suspeita ou Parte Anatômica:** Pesquisar por `"tórax"`, `"coluna"`, `"fratura"` ou `"pneumonia"` localiza imediatamente o exame correspondente sem exigir a digitação do nome formal completo.
+
+3. **Motor de Sugestões Preditivas Baseado no Histórico do Paciente:**
    - **Condições Crônicas Preexistentes:** Analisa automaticamente o histórico clínico e diagnósticos prévios. Pacientes diabéticos recebem sugestão de HbA1c, microalbuminúria e creatinina; pacientes hipertensos recebem perfil lipídico, ECG e eletrólitos; pacientes cardiopatas recebem NT-proBNP e ecocardiograma.
    - **Monitorização Farmacológica Ativa:** Detecta medicações de uso contínuo (anticoagulantes como Varfarina demandam controle de TAP/INR; antiarrítmicos como Amiodarona demandam TSH e função hepática; estabilizadores como Lítio demandam litemia periódica; estatinas demandam enzimas hepáticas).
-   - **Protocolos de Emergência Aguda:** Cruza com a queixa atual e sinais vitais informados na triagem Manchester ou na anamnese (dor torácica sugere protocolo IAM com ECG, Troponina seriada e D-Dímero; suspeita de AVC sugere TC de crânio urgente e coagulograma).
+   - **Protocolos de Emergência Aguda & Traumatologia:** Cruza com a queixa atual e sinais vitais informados na triagem Manchester ou na anamnese (dor torácica sugere protocolo IAM com ECG, Troponina seriada e D-Dímero; suspeita de AVC sugere TC de crânio urgente e coagulograma; traumas, quedas e dores articulares sugerem Raio-X de membros, bacia ou coluna; sintomas respiratórios sugerem Raio-X de tórax e RT-PCR).
    - **Rastreamento Populacional por Faixa Etária & Sexo:** Alinha condutas preventivas conforme diretrizes do Ministério da Saúde e OMS (mamografia bienal para mulheres de 50 a 69 anos, sangue oculto nas fezes dos 50 aos 75 anos, densitometria óssea aos 65 anos).
 
-3. **Trava Inteligente de Não-Duplicidade & Segurança de Contraste:**
+4. **Trava Inteligente de Não-Duplicidade & Segurança de Contraste:**
    - **Prevenção de Repetição Desnecessária:** Se um exame com intervalo protocolar longo (ex: HbA1c a cada 90 dias, ultrassom de rotina) já foi solicitado recentemente, o sistema emite alerta visual com os dias decorridos, evitando coletas invasivas desnecessárias e desperdício de insumos.
    - **Alerta de Contraste Iodado:** Em exames tomográficos contrastados, alerta para histórico de alergia ao iodo ou disfunção renal prévia, recomendando conferência da creatinina recente antes da infusão.
 
-4. **Emissão de Requisição & Encaminhamento:**
+5. **Emissão de Requisição & Encaminhamento:**
    - Botão **`🖨️ Salvar e Imprimir Requisição`**: Gera a folha oficial de solicitação de exames contendo dados do paciente, leito ou consultório, indicação clínica estruturada, prioridade (Rotina / Urgente / Emergência), preparos específicos e assinatura com CRM do médico solicitante.
    - Integração direta com a assinatura do PEP e armazenamento no banco de dados `exam_requests`.
+
+---
+
+<h3 id="sec-3-5-1">3.5.1. Para Onde Vão os Exames Solicitados e Como Acompanhá-los no Fluxo Hospitalar</h3>
+
+Ao emitir e assinar um pedido de exames no Health Nexus, as requisições seguem uma rota assistencial estruturada e rastreável em múltiplos pontos do sistema:
+
+1. **Repositório Central de SADT (`exam_requests`):**
+   - Todos os exames geram um protocolo único de requisição indexado ao paciente, ao encontro clínico (`encounter`) e ao médico solicitante.
+   - O registro armazena a indicação clínica, a justificativa diagnóstica, os preparos orientados e o nível de prioridade (Rotina, Urgência ou Emergência).
+
+2. **Aba "🧪 Exames Solicitados" no Prontuário & Histórico do Paciente:**
+   - No modal de histórico consolidado do paciente (acessível em qualquer momento na Central de Atendimentos ou na aba Pacientes), uma aba exclusiva lista todas as requisições já feitas.
+   - A equipe assistencial pode visualizar o protocolo, a data/hora do pedido, a lista de exames, o médico solicitante e reimprimir a requisição oficial a qualquer momento com um clique.
+
+3. **Painel Kanban de Atendimentos (Coluna "Em Consulta / Exames"):**
+   - O paciente não some da vista da equipe: ele permanece visível na 3ª coluna do Kanban.
+   - Um cartão com destaque visual em azul oceano exibe o badge pulsante **`🧪 Aguardando Exames (X pedidos)`**, apresentando em tempo real os exames que estão sendo colhidos ou realizados no setor de SADT (Laboratório ou Imagem).
+
+4. **Histórico Integrado de Solicitações no Próprio PEP:**
+   - Em consultas ou reavaliações futuras, o setor de exames do PEP carrega a listagem de solicitações anteriores, permitindo ao médico conferir o que já foi solicitado antes de definir a conduta final.
+
+---
+
+<h3 id="sec-3-5-2">3.5.2. Prevenção de Alta Indevida & Novo Desfecho: "🧪 Aguardar Resultados de Exames"</h3>
+
+Com o objetivo de tornar o fluxo 100% intuitivo e prevenir desfechos acidentais de alta enquanto o paciente ainda aguarda laudos diagnósticos, o sistema conta com uma blindagem assistencial preventiva:
+
+1. **Novo Desfecho Assistencial Dedicado:**
+   - No campo **Desfecho do Atendimento**, além de Alta Médica, Observação e Internação, foi incorporada a opção:  
+     `🧪 Aguardar Resultados de Exames (Laboratório / Imagem)`.
+
+2. **Comutação Automática Inteligente:**
+   - Ao adicionar um ou mais exames à lista de pedidos no PEP, o sistema altera automaticamente o campo de desfecho para **"🧪 Aguardar Resultados de Exames"**.
+   - Um aviso orientador azul surge imediatamente na tela:  
+     *💡 "Você incluiu exames no pedido. O desfecho foi ajustado automaticamente para 'Aguardar Resultados de Exames' para manter o paciente ativo na fila e no consultório enquanto aguarda os laudos."*
+
+3. **Guarda Preventiva Contra Alta Acidental:**
+   - Se houver exames adicionados e o médico tentar mudar manualmente o desfecho para "Alta Médica", o sistema apresenta uma janela de confirmação de segurança:  
+     *⚠️ "Atenção: Há exames adicionados na solicitação. Dar alta agora liberará o paciente da fila de atendimento. Deseja realmente dar alta ao paciente com exames pendentes?"*
+   - Isso impede que cliques rápidos encerrem a passagem do paciente sem a devida reavaliação dos resultados laboratoriais e de imagem.
+
+4. **Preservação de Encontros & Auto-Cura de Cadastros:**
+   - O encontro clínico permanece ativo com status `Aguardando_Exames` e localização `Laboratório / Imagem — Aguardando Exames (Consultório)`.
+   - Se algum paciente tiver recebido alta inadvertidamente com exames pendentes, rotinas inteligentes restauram automaticamente o status para `Ativo` ao iniciar a sessão, garantindo integridade clínica total.
+
+---
+
+<h3 id="sec-3-5-3">3.5.3. Exames Diagnósticos no PDF do Prontuário (PEP) & Botões de Emissão Direta</h3>
+
+Todas as solicitações de exames diagnósticos e apoio terapêutico integram formalmente o documento oficial impresso do Prontuário Eletrônico do Paciente (PEP):
+
+1. **Seção Dedicada de SADT / CPOE no Relatório em PDF:**
+   - O documento em PDF exportado passa a contar com a seção:  
+     **`4. SOLICITAÇÕES DE EXAMES DIAGNÓSTICOS & APOIO TERAPÊUTICO (SADT / CPOE)`**.
+   - A tabela estruturada consolida:
+     - **Data / Hora:** Registro temporal com segundo exato da requisição.
+     - **Protocolo:** Código único e rastreável da requisição (`REQ-...`).
+     - **Exame / Modalidade & Preparo:** Nome do exame (laboratorial, radiológico, método gráfico ou genético) com orientações de preparo e jejum.
+     - **Prioridade:** Nível clínico (Rotina, Urgência ou Emergência).
+     - **Indicação Clínica:** Justificativa diagnóstica e hipótese investigada pelo médico.
+     - **Médico Solicitante:** Nome completo do profissional e CRM autenticado.
+
+2. **Botões de Emissão Imediata Direto na Tela do PEP:**
+   - **Cabeçalho Superior:** Botão **`📄 Imprimir PEP (PDF)`** ao lado dos atalhos de Teleconsulta e WhatsApp, permitindo exportar o prontuário completo a qualquer momento da consulta.
+   - **Rodapé do Formulário SOAP:** Botão **`📄 Imprimir PEP (PDF)`** acessível tanto em modo de preenchimento ativo quanto em modo de somente leitura (auditoria), permitindo gerar o PDF antes ou depois de assinar e encaminhar.
 
 ---
 
@@ -576,7 +685,13 @@ Na aba **Pacientes**, o hospital mantém o cadastro centralizado e o acesso à t
 | **8** | **CEP Residencial** | `#paciente-cep` | Formato `00000-000` | 8 dígitos; autopreenchimento via API ViaCEP | `01310-100` |
 | **9** | **Logradouro & Número**| `#paciente-endereco` | Texto | Preenchido automaticamente via CEP + número | `Avenida Paulista, 1578, Apto 82` |
 | **10**| **Bairro, Cidade & UF** | `#paciente-cidade-uf` | Texto | Autopreenchido pelo CEP com sigla do estado | `Bela Vista - São Paulo / SP` |
-| **11**| **Responsável Legal** | `#paciente-responsavel` | Texto e telefone | Obrigatório se idade < 18 anos ou > 65 anos | `Tereza Ramos (Mãe) - (11) 98877-6655`|
+| **11**| **Responsável Legal** | `#responsibleName` / `#responsibleCpf` | Texto e CPF formatado | Obrigatório se idade < 18 anos ou > 65 anos | `Tereza Ramos (Mãe) - (11) 98877-6655`|
+| **12**| **ID CROSS (Regulação SUS)**| `#crossPatientId` | Código alfanumérico | Código de vaga ou ID do paciente no CROSS SP | `1490028` |
+| **13**| **Nº Pasta / Arquivo Físico**| `#physicalChartNumber` | Texto alfanumérico | Localização da pasta do prontuário no SAME | `Pasta 0, Caixa 12` |
+| **14**| **Alergias & Restrições** | `#allergies` | Texto com tags rápidas | Gera alerta imediato no PEP, Triagem e Prescrição | `Dipirona, Penicilina, Contraste Iodado` |
+| **15**| **Comorbidades & Crônicos**| `#medicalHistory` | Texto com tags rápidas | Alimenta o motor preditivo IA CPOE de exames | `Hipertensão (HAS), Diabetes Mellitus (DM)` |
+| **16**| **Cirurgias Prévias & Próteses**| `#surgicalHistory` | Texto livre | Histórico cirúrgico prévio para suporte anestésico | `Apendicectomia (2018), Prótese de quadril` |
+| **17**| **Ocorrências & Observações**| `#clinicalNotes` | Texto livre | Cuidados especiais, risco de queda, acompanhante | `Risco de queda, Acompanhante contínuo` |
 
 ### 🛡️ Tabela de Ações e Operações da Aba Pacientes
 
@@ -652,6 +767,8 @@ Na aba **Leitos**, o hospital monitora a taxa de ocupação em tempo real, giros
 
 ![Figura 8.2: Kanban Hospitalar — Gestão de Pacientes Internados por Setor](docs/screenshots/06-kanban-internacao.png)
 
+![Figura 8.3: Modal de Internação em Leito — Abertura Direta pelo Guia de Fluxo com Seleção de Leito Vago e Paciente](docs/screenshots/23-modal-internacao-leito.png)
+
 ### 🛏️ Tabela do Censo Hospitalar e Mapa de Leitos
 
 | Leito ID | Setor / Ala Hospitalar | Paciente Alocado | Diagnóstico de Internação | Tempo Internado | Status do Leito | Ações Permitidas |
@@ -682,6 +799,8 @@ Na aba **Agenda**, realiza-se a marcação, controle de presença e integração
 
 ![Figura 9.1: Agenda de Consultas — Grade Horária e Lembretes WhatsApp](docs/screenshots/13-agenda.png)
 
+![Figura 9.2: Escalas de Trabalho & Plantões — Gestão de Turnos de Médicos e Enfermeiros com Botão Abrir Escalas e Exportação PDF Oficial](docs/screenshots/21-escalas-trabalho.png)
+
 ### 📅 Tabela de Operações da Grade de Agendamentos
 
 | Operação | Parâmetros Obrigatórios | Mecanismo do Sistema | Resultado Gerado | Perfil Autorizado |
@@ -711,7 +830,27 @@ Na aba **Farmácia**, faz-se a gestão de estoque, lotes, validade e rastreabili
 
 ![Figura 10.1: Farmácia Hospitalar — Estoque, Lotes e Rastreabilidade de Medicamentos](docs/screenshots/07-farmacia.png)
 
-### 💊 Tabela de Catálogo de Medicamentos de Alto Giro e Emergência
+### 🏢 Arquitetura e Sub-Abas do Módulo de Farmácia (v2.9.27)
+
+A aba **Farmácia & Estoque** organiza o fluxo farmacêutico em duas visões integradas com contadores dinâmicos nos botões de navegação:
+
+1. **📦 Estoque Central & Lotes (`#pharm-view-stock`):**
+   - **Visualização Padrão Imediata:** Abre como tela principal da aba, apresentando a grade completa de itens hospitalares, lotes, dosagens, validades e saldo físico.
+   - **4 Cards de KPI em Tempo Real no Cabeçalho:**
+     - `Total de Itens Cadastrados` (`#kpi-pharm-total`): Quantidade de princípios ativos e apresentações registradas.
+     - `Estoque Crítico / Reposição` (`#kpi-pharm-critical`): Itens com saldo igual ou abaixo da cota de segurança.
+     - `Total de Unidades Físicas` (`#kpi-pharm-units`): Soma de todas as ampolas, comprimidos, bolsas e frascos disponíveis.
+     - `Valor em Estoque (R$)` (`#kpi-pharm-value`): Avaliação financeira total do patrimônio armazenado no almoxarifado farmacêutico.
+   - **Ações Rápidas do Cabeçalho:**
+     - `🌱 Restaurar Estoque Padrão` (`#btn-seed-pharm-stock`): Restaura e reabastece instantaneamente os 35 medicamentos hospitalares essenciais caso a base esteja vazia ou corrompida.
+     - `➕ Novo Medicamento / Lote`: Formulário para inclusão manual de novos fármacos e lotes com código de barras.
+
+2. **📋 Fila de Prescrições Hospitalares — Circuito Fechado (`#pharm-view-rx`):**
+   - Sub-aba com a fila de dispensação beira-leito para pacientes internados em leitos de UTI, Observação e Enfermarias.
+   - Exibe paciente, leito, data/hora da prescrição médica, medicamentos prescritos com posologia e botões de `Dispensar` e `Checagem Beira-Leito`.
+   - Badge numérico no botão da aba atualizado em tempo real com a quantidade de prescrições pendentes.
+
+### 💊 Tabela de Catálogo de Medicamentos de Alto Giro e Emergência (35 Itens Essenciais)
 
 | Fármaco / Princípio Ativo | Apresentação / Via | Número do Lote | Data de Validade | Estoque Atual | Estoque Mínimo | Status do Estoque |
 |:---|:---|:---:|:---:|:---:|:---:|:---:|
@@ -727,6 +866,12 @@ Na aba **Farmácia**, faz-se a gestão de estoque, lotes, validade e rastreabili
 | **Soro Fisiológico 0,9% 500ml** | Bolsa Plástica Sistema Fechado| `L-6612` | 2028-01-15 | 580 bolsas | 150 bolsas | 🟢 `Estoque Regular` |
 | **Metoclopramida 10mg/2ml** | Ampola 2ml (EV/IM - Antiemético)| `L-1834` | 2027-07-22 | 190 ampolas | 60 ampolas | 🟢 `Estoque Regular` |
 | **Omeprazol Sódico 40mg** | Frasco-ampola Pó Liofilizado| `L-9022` | 2026-12-18 | 130 frascos | 50 frascos | 🟢 `Estoque Regular` |
+| **Meropenem 1g** | Frasco-ampola Pó (EV)| `L-3341` | 2027-06-30 | 85 frascos | 30 frascos | 🟢 `Estoque Regular` |
+| **Vancomicina 500mg** | Frasco-ampola Pó (EV)| `L-5519` | 2027-03-15 | 70 frascos | 25 frascos | 🟢 `Estoque Regular` |
+| **Insulina Regular Humana 100 UI/ml**| Frasco 10ml (SC/EV)| `L-7740` | 2026-12-31 | 42 frascos | 20 frascos | 🟢 `Estoque Regular` |
+| **Insulina NPH Humana 100 UI/ml**| Frasco 10ml (SC)| `L-7741` | 2026-12-31 | 38 frascos | 20 frascos | 🟢 `Estoque Regular` |
+| **Diazepam 10mg/2ml** | Ampola 2ml (EV/IM - Psicotrópico)| `L-1288` | 2027-09-10 | 65 ampolas | 30 ampolas | 🟢 `Estoque Regular` |
+| **Tramadol 50mg/ml** | Ampola 2ml (EV/IM)| `L-4091` | 2027-08-15 | 110 ampolas | 40 ampolas | 🟢 `Estoque Regular` |
 
 ---
 
@@ -735,6 +880,8 @@ Na aba **Farmácia**, faz-se a gestão de estoque, lotes, validade e rastreabili
 Na aba **Faturamento TISS**, gerenciam-se as guias de convênio, auditoria de procedimentos e arquivos XML ANS.
 
 ![Figura 11.1: Faturamento TISS — Auditoria Preventiva e Procedimentos TUSS](docs/screenshots/08-faturamento-tiss.png)
+
+![Figura 11.2: Gestão Financeira — Fluxo de Caixa, Títulos a Receber e Baixa de Pagamentos](docs/screenshots/22-financeiro.png)
 
 ### 💰 Tabela de Guias e Lotes de Faturamento TISS
 
@@ -763,7 +910,7 @@ Na aba **Faturamento TISS**, gerenciam-se as guias de convênio, auditoria de pr
 
 <h2 id="sec-12">12. Relatórios Analytics & Indicadores Hospitalares</h2>
 
-Na aba **Relatórios**, o sistema consolida inteligência de dados clínicos e financeiros para a diretoria.
+Na aba **Relatórios**, o sistema consolida inteligência de dados clínicos e financeiros para a diretoria, comutando entre 6 visões estruturadas: **Pacientes**, **Atendimentos & PEP**, **Financeiro**, **Por Médico**, **Escalas & Plantões** e **Exames & Laudos (SADT)**.
 
 ![Figura 12.1: Relatórios Analytics & Indicadores Hospitalares — DRE e Ocupação](docs/screenshots/14-relatorios.png)
 
@@ -771,11 +918,33 @@ Na aba **Relatórios**, o sistema consolida inteligência de dados clínicos e f
 
 | Painel Analítico | Principais Indicadores Consolidados | Granularidade Temporal | Formatos de Exportação | Público Decisor |
 |:---|:---|:---:|:---:|:---|
-| **DRE & Finanças** | Receita bruta, ticket médio, glosas acumuladas, custos por leito | Diário / Mensal / Anual | PDF Executivo / Excel / CSV | Diretoria Financeira & Controladoria |
-| **Atendimentos PS** | Volume por hora, taxa de conversão em internação, gravidade Manchester | Turno / Diário / Semanal | PDF / Excel | Coordenação Médica & Enfermagem |
-| **Ocupação & Censo**| Taxa de ocupação de leitos, tempo médio de permanência (TMP), giro de leitos| Tempo Real / Mensal | PDF / Excel | Núcleo Interno de Regulação (NIR) |
-| **Produtividade Médica**| Consultas finalizadas por profissional, adesão a protocolos de emergência| Mensal / Individual | PDF Confidencial | Direção Clínica & Comissão de Ética |
-| **Auditoria TISS** | Taxa de conformidade de guias, procedimentos glosados, tempo de recurso | Quinzenal / Mensal | XML Lote / Relatório PDF | Faturamento & Auditoria Médica |
+| **Pacientes** | Cadastro completo, idade, cidade de residência e faturamento acumulado | Período / Cidades / Valor Mínimo | PDF Executivo / Excel / CSV | Recepção & Diretoria Assistencial |
+| **Atendimentos & PEP** | Fila por status, gravidade Manchester, tipo e médico responsável | Admissão / Status / Manchester | PDF / Excel / CSV | Coordenação Médica & Enfermagem |
+| **Financeiro & Títulos** | Receitas x Despesas, parcelas pagas, a vencer, vencidas e bonificadas | Vencimento / Categoria / Forma | PDF com DRE / Excel / CSV | Diretoria Financeira & Controladoria |
+| **Produtividade Médica** | Consultas concluídas, atendimentos hoje, taxa de conclusão e gráficos | Mensal / Individual / Especialidade | PDF Confidencial / CSV | Direção Clínica & Comissão de Ética |
+| **Escalas & Plantões** | Alocação de médicos e enfermeiros, setores, carga horária e status | Data do Plantão / Categoria | PDF / CSV | Gestão de Escalas & Recursos Humanos |
+| **Exames & Laudos (SADT)** | Pedidos, itens por modalidade, taxa de laudos prontos, TAT médio e casos críticos | Período / Modalidade / Status / Prioridade / Conclusão / Setor / Médico | PDF Laudos / Excel / CSV | Coordenação SADT, Radiologia & Diretoria Clínica |
+
+### 🔬 Módulo Analítico de Exames & Laudos (SADT) na Aba Relatórios (v2.9.33)
+1. **Acesso Direto em 1 Clique:** Disponível através do card `[ 🔬 Exames & Laudos ]` no cabeçalho de seleção da aba de Relatórios.
+2. **Filtros Especializados de Diagnóstico:**
+   - **Modalidades:** Laboratório Clínico, Radiologia / Raio-X, Métodos Gráficos (ECG) e Alta Complexidade (Tomografia / Ressonância).
+   - **Status & Conclusões:** Filtro cruzado entre estágio operacional (*Concluído*, *Em Andamento*, *Solicitado*) e resultado clínico (*Normal*, *Alterado*, *Crítico*).
+   - **Filtros Organizacionais:** Seleção rápida por Setor Solicitante (PS, UTI, Leitos, Consultórios) e por Médico Solicitante (com CRM).
+3. **Quadro Executivo de Indicadores (KPIs):**
+   - *Total de Pedidos e Exames:* Volume consolidado da instituição no período filtrado.
+   - *Taxa de Laudos Prontos (%):* Percentual de exames com laudo já emitido e assinado.
+   - *Casos Críticos Sinalizados:* Quantidade de resultados que exigem atenção médica imediata.
+   - *Tempo Médio de Liberação (TAT):* Giro médio de tempo entre a solicitação médica e o laudo liberado.
+4. **Gráficos Dinâmicos Chart.js:**
+   - **Rosca de Modalidades:** Visualização percentual entre exames de sangue, radiologia, ECG e tomografia.
+   - **Barras de Setor:** Ranking de áreas do hospital que mais demandam exames diagnósticos.
+   - **Top 5 Exames Mais Solicitados:** Destaque dos procedimentos com maior recorrência clínica.
+
+### 🛠️ Filtros Inteligentes & Integração com Simulação de Dados (v2.9.32 / v2.9.33)
+1. **Comportamento Padrão Inclusivo:** Ao acessar o módulo ou após simular dados na aba de configurações, os seletores permanecem como *"Todos"* por padrão, exibindo todos os registros gerados sem descarte indevido.
+2. **Geração Realista de Exames Mock:** O gerador de dados simulados agora popula automaticamente dezenas de pedidos de exames com status variados (*Concluído*, *Em Andamento*, *Solicitado*), laudos normais/críticos e tempos de atendimento realistas.
+3. **Resiliência Local-First:** Em caso de oscilação de rede ou renovação de cache, o módulo de relatórios lê diretamente a base local do hospital (`localDB`), assegurando integridade e agilidade analítica.
 
 ---
 
@@ -784,6 +953,8 @@ Na aba **Relatórios**, o sistema consolida inteligência de dados clínicos e f
 O **Painel TV** opera em tela cheia na sala de espera para direcionamento sonoro e visual dos pacientes por viva-voz sintetizado.
 
 ![Figura 13.1: Painel TV — Chamador Audiovisual de Senhas com Voz Sintetizada pt-BR](docs/screenshots/09-painel-tv.png)
+
+> **Novo na v2.9.44:** O card flutuante no Painel TV exibe automaticamente o nome do próximo paciente (ou do paciente já chamado) com botão direto `📢 Re-chamar [Nome] no Telão ➔` e atalho `ATENDER NO CONSULTÓRIO`, agilizando a condução na sala de espera.
 
 ### 📺 Tabela de Elementos do Painel TV
 
@@ -810,6 +981,8 @@ O **Painel TV** opera em tela cheia na sala de espera para direcionamento sonoro
 Painel de controle de gargalos clínicos e permanência de pacientes em observação no PS acima de 12 horas.
 
 ![Figura 14.1: Central de Estagnação — Monitoramento de Permanência Prolongada no PS](docs/screenshots/10-estagnacao.png)
+
+![Figura 14.2: Sala de Observação do Pronto-Socorro — Controle de Permanência 12h/24h (Resolução CFM nº 2.079/14)](docs/screenshots/20-sala-observacao-ps.png)
 
 ### ⏳ Tabela de Níveis de Alerta de Permanência (PS 12h)
 
@@ -1007,12 +1180,245 @@ Quando acoplado à lateral, o Smart Flow Guide oferece uma visão panorâmica e 
 | **Próxima Conduta Recomendada** | Instrução clara e objetiva sobre o próximo passo clínico ou administrativo | Redirecionamento com um toque para a tela de ação |
 | **Caminhos e Ações Disponíveis** | Chips rápidos para prescrever, solicitar leito, transferir ou fechar atendimento | Abertura dos respectivos modais sem precisar procurar nos menus |
 
-### 💡 Dicas de Produtividade no Plantão
+### 🧭 Harmonização Visual do Smart Flow Guide & Eliminação de Barras Cinzas Destoantes (v2.9.34)
 
-- **Em telas largas (Full HD ou superiores):** Mantenha o painel acoplado à direita durante todo o plantão para monitorar a fila de pacientes sem sair do prontuário ou da triagem.
-- **Em telas menores ou tablets:** Utilize o modo flutuante compacto e mova-o para o canto inferior direito para priorizar o espaço de digitação de anamnese e evolução.
-- **Agilidade na chamada:** Chame o próximo paciente no Painel de TV diretamente pelo botão de megafone no card ativo, sem trocar de aba.
+Na versão **2.9.34**, o Smart Flow Guide nos modos de fixação horizontal (barra inferior ou superior de Governança) passou por refinamento estético:
+- **Zero Scrollbars Cinzas Nativas:** Eliminou-se a exibição da barra de rolagem cinza padrão de 17px do Windows com setas nos cantos que quebrava o visual moderno e escuro do sistema.
+- **Scrollbars Globais no Padrão do Sistema:** Todas as áreas com rolagem no Health Nexus agora seguem a identidade visual do sistema: largura/altura ultrafina de 6px, fundo translúcido e indicador arredondado com realce ciano sutil ao passar o cursor, sem botões de seta legados.
+- **Rolagem Horizontal Inteligente por Roda do Mouse:** Caso a janela seja redimensionada ou utilizada em telas compactas, o operador pode navegar lateralmente pelas 7 etapas hospitalares apenas girando a roda do mouse (`wheel` horizontal suave), com total ergonomia e sem ruído visual.
+- **Espaçamento e Centralização Otimizados:** Os nós e separadores de etapas foram calibrados para garantir encaixe fluido e centralizado em monitores de qualquer resolução.
+
+### 💡 Ação Recomendada em Detalhe na Barra Horizontal (v2.9.35 / v2.9.36)
+
+Nas versões **2.9.35** e **2.9.36**, a barra de Governança horizontal (fixada no topo ou na base) passou por um aprimoramento ergonômico completo:
+- **Card de Ação Completo:** Além do botão de execução, a barra traz o bloco moldurado com a badge `• AÇÃO RECOMENDADA` (com ponto luminoso pulsante), o título completo da conduta (ex: `📑 Início do Fluxo: Cadastrar Novo Paciente`) e a descrição clínica detalhada explicando o porquê daquela ação e o benefício assistencial.
+- **Tipografia Ampliada para Fácil Leitura (v2.9.36):** Título ampliado para `0.88rem` em branco nítido, descrição em `0.76rem` claro (`#e2e8f0`) com entrelinhas arejadas, largura expandida para até `440px` de texto e altura da barra calibrada para `86px`, assegurando leitura imediata sem esforço visual.
+- **Padronização de Ícone Único no Botão Verde (+ Único) (v2.9.36):** Eliminação de duplicações de símbolos, garantindo estritamente 1 único sinal de mais `[ ➕ Cadastrar Novo Paciente Agora ➔ ]`.
+- **Equiparação Total de Contexto:** A equipe clínica e administrativa conta com a mesma clareza operacional independentemente da posição de fixação escolhida (lateral direita, esquerda, topo ou base).
 
 ---
 
-*Manual do Usuário e Guia Operacional Definitivo homologado para a versão 2.9.8 do Health Nexus. Todos os direitos reservados.*
+<a id="sec-20"></a>
+## 20. 🏢 Consulta Dinâmica Multi-Modalidade (Aba Lateral Dedicada), Prontuário Único SUS & Etiquetas Térmicas (v2.9.24)
+
+### 20.1. Módulo de Consulta Dinâmica de Atendimentos (Aba Lateral Exclusiva)
+Inspirada nos sistemas legados hospitalares e adaptada à agilidade do Health Nexus, a **Consulta Dinâmica** agora conta com uma **aba exclusiva e dedicada no menu lateral de navegação** (`fa-magnifying-glass-chart`), posicionada logo abaixo de *Atendimentos*. Essa mudança garante visualização em tela cheia de todas as passagens do hospital, sem depender de janelas modais e sem sofrer cortes ou sobreposição pelo painel lateral de governança:
+- **Acesso Direto pelo Menu Lateral:** Clique no item `Consulta Dinâmica` na barra de navegação esquerda a qualquer momento para abrir o painel analítico completo.
+- **Atalho na Central de Atendimentos:** O botão `🔍 Consulta Dinâmica` permanece disponível no cabeçalho do Kanban de atendimentos, funcionando como atalho rápido que direciona instantaneamente para a aba dedicada.
+- **Cards Métricos no Topo (Filtro Rápido):** Contadores clicáveis de *Total Geral*, `66 - Pronto Socorro`, `35 - Internação`, `Ambulatório Geral` e `SADT / Paciente Externo` para filtrar o grid com um toque.
+- **Filtros Combinados:** Busca por Nome ou CPF do paciente, Médico Responsável, Especialidade, Setor Hospitalar, Convênio e Ordenação cronológica decrescente ou crescente.
+- **Grid Assistencial em Tela Cheia:** Exibição ampla de Código do Atendimento, Modalidade, Paciente & CPF, Convênio, Setor/Leito, Médico & CRM, Classificação de Risco e Status da Passagem.
+- **Ações Imediatas:**
+  - `Evoluir / PEP`: Abre instantaneamente a folha de evolução SOAP e prescrição.
+  - `Histórico`: Acessa a linha do tempo assistencial e histórico de internações.
+  - `Imprimir PEP`: Gera o prontuário oficial consolidado em PDF.
+  - `Etiqueta`: Abre o modal de emissão de etiquetas térmicas (pulseiras e tubos).
+  - `Exportar PDF / Relatório`: Exporta relatório executivo completo da pesquisa.
+
+### 20.2. Prontuário Único SUS: ID CROSS, Pasta Arquivo e Naturalidade
+O cadastro de pacientes e o cabeçalho assistencial foram alinhados com o padrão do SUS do Estado de São Paulo:
+- **ID Paciente CROSS (Regulação Estadual):** Código identificador de encaminhamento e vaga regulada via Central de Regulação de Ofertas de Serviços de Saúde (CROSS).
+- **Nº da Pasta / Arquivo Físico:** Identificação de prontuários em papel e caixas de arquivamento hospitalar legado.
+- **Naturalidade & RG:** Cidade/UF de nascimento e registro geral para integração com prontuário civil e certidões.
+- **Exibição Transversal:** Presente no cadastro de pacientes, no card de identificação do histórico clínico e no cabeçalho impresso do PDF do PEP.
+
+### 20.3. Emissão de Etiquetas Térmicas Hospitalares
+O Health Nexus disponibiliza um módulo de impressão direta em impressoras térmicas padrão (Argox, Zebra, Elgin) com diagramação precisa:
+1. **Pulseira do Paciente (100x30mm):** Contém Nome Completo em destaque, Data de Nascimento, Idade, CPF, Sexo, Convênio, Código do Atendimento, QR Code de segurança e Código de Barras Code-128 legível por leitores ópticos.
+2. **Etiquetas de Amostras / Tubos (50x30mm):** Compacta para tubos de sangue, urina e frascos de biópsia, contendo Identificador do Atendimento, Nome do Paciente, Data da Coleta e Código de Barras.
+
+### 20.4. Disposição Inteligente de Modais com o Painel Lateral Acoplado
+Todas as janelas e modais do sistema contam com ajuste dinâmico ao Smart Flow Guide acoplado:
+- **Área Útil Preservada:** Quando o painel lateral direito estiver acoplado (`420px`), o modal calcula seu centro e largura máxima considerando estritamente a área visível do sistema (`calc(100vw - 420px)`).
+- **Sem Ocultações:** O botão de fechar no canto superior direito, os botões de ação rápida e a tabela de dados permanecem 100% visíveis e confortáveis para o usuário, eliminando cortes ou sobreposições.
+- **Scroll Horizontal Seguro:** Tabelas densas contam com barra de rolagem horizontal nativa suave para navegadores em notebooks e monitores de qualquer resolução.
+
+---
+
+<a id="sec-22"></a>
+## 22. 💊 Farmácia & Estoque Hospitalar: Catálogo Essencial Abastecido, Circuito Fechado & KPIs em Tempo Real (v2.9.27)
+
+A versão **2.9.27** resolveu de ponta a ponta o abastecimento, a visualização e a governança da farmácia hospitalar, assegurando que o sistema já inicialize totalmente operacional para o corpo clínico e farmacêutico:
+
+### 22.1. Catálogo Pré-Carregado com 35 Medicamentos Hospitalares Essenciais
+Eliminou-se a ocorrência de farmácia vazia ou desabastecida. O sistema agora conta com um rol abrangente pré-configurado contendo:
+- **Antibióticos de Amplo Espectro e Reserva:** Amoxicilina+Clavulanato, Ceftriaxona 1g, Meropenem 1g, Vancomicina 500mg, Ciprofloxacino 500mg, Azitromicina 500mg.
+- **Analgésicos, Anti-inflamatórios e Opioides:** Dipirona 500mg/ml, Paracetamol 750mg, Cetoprofeno 100mg, Tramadol 50mg/ml, Morfina 10mg/ml (entorpecente controlado).
+- **Sedativos, Hipnóticos e Psicotrópicos:** Diazepam 10mg/2ml, Midazolam 5mg/ml, Fentanil 0,05mg/ml.
+- **Cardiovasculares e Antitrombóticos:** Captopril 25mg, Losartana 50mg, Amiodarona 50mg/ml, Enoxaparina 40mg/0,4ml, Heparina Sódica 5.000 UI/ml.
+- **Suporte Respiratório e Antialérgicos:** Salbutamol Spray 100mcg, Prednisona 20mg, Hidrocortisona 500mg, Dexametasona 4mg/ml, Prometazina 50mg/2ml.
+- **Gastroproterores e Antieméticos:** Omeprazol 40mg, Ondansetrona 8mg/4ml, Metoclopramida 10mg/2ml.
+- **Controle Glicêmico & Metabólico:** Insulina Regular 100 UI/ml, Insulina NPH 100 UI/ml.
+- **Fluidos Parenterais e Eletrólitos:** Soro Fisiológico 0,9% 500ml, Ringer com Lactato 500ml, Soro Glicosado 5% 500ml, Cloreto de Potássio 19,1%, Glicose 50% 10ml.
+
+Cada fármaco já possui dados reais de **Lote**, **Data de Validade (2026 a 2028)**, **Estoque Atual**, **Estoque Mínimo de Segurança**, **Valor Unitário (R$)** e **Status do Lote** (Regular, Abaixo do Mínimo ou Crítico).
+
+### 22.2. Abertura Direta no Estoque Central & Navegação por Sub-Abas
+Ao clicar na aba *Farmácia*, o sistema agora exibe diretamente a tela do **Estoque Central & Lotes**, garantindo acesso imediato à lista de insumos sem passos adicionais.
+- A navegação entre o **Estoque Central & Lotes** e a **Fila de Prescrições Hospitalares** conta com botões destacados e badges numéricos informando em tempo real a quantidade de itens em estoque e o total de prescrições aguardando dispensação.
+
+### 22.3. KPIs em Tempo Real no Cabeçalho
+Os 4 cartões analíticos do topo da farmácia são calculados dinamicamente com base nos registros ativos:
+1. `Total de Medicamentos`: Quantidade total de fármacos cadastrados.
+2. `Estoque Crítico`: Alerta com contagem de produtos que atingiram ou caíram abaixo do estoque mínimo.
+3. `Unidades Físicas`: Somatório de ampolas, caixas, frascos e bolsas existentes fisicamente no hospital.
+4. `Valor em Estoque`: Patrimônio total avaliado em reais com base nos preços de aquisição.
+
+### 22.4. Circuito Fechado de Prescrições Hospitalares
+A sub-aba da Fila de Prescrições já vem alimentada com prescrições ativas para pacientes internados em leitos de UTI, Observação e Enfermarias, permitindo à equipe de farmácia simular e executar o fluxo de conferência de lote, validação de aprazamento e dispensação beira-leito.
+
+### 22.5. Rotina de Auto-Cura e Botão "🌱 Restaurar Estoque Padrão"
+- **Auto-Cura na Inicialização:** Ao carregar a aplicação, se for detectado que a tabela de medicamentos está vazia, o sistema efetua o povoamento preventivo de forma transparente.
+- **Ação Rápida de 1 Clique:** No cabeçalho da farmácia, o botão `🌱 Restaurar Estoque Padrão` permite repovoar ou restabelecer os 35 medicamentos com um simples toque caso algum usuário tenha esvaziado a base local.
+
+---
+
+<a id="sec-23"></a>
+## 23. 🔬 Central de Exames & Laboratório (SADT): Aceite Técnico, Laudos & Relatórios Gerenciais (v2.9.29)
+
+A versão **2.9.29** entregou a central exclusiva de **Exames & Laboratório** (SADT - Serviço de Apoio Diagnóstico e Terapêutico), ampliada na **v2.9.44** com priorização clínica por inteligência artificial (**Nexus AI**) diretamente no Guia de Fluxo:
+
+![Figura 23.1: Central de Exames & Laboratório (SADT) — Bancada Técnica com Recomendação Nexus AI e Guardião de Fluxo](docs/screenshots/19-exames-laboratorio-sadt.png)
+
+### 23.1. Visão Geral da Central SADT & Acesso Rápido
+- **Menu Lateral Dedicado:** A aba **Exames & Laboratório** (`fa-microscope`) conta com badge azul destacando a quantidade de pedidos que aguardam aceite do setor técnico.
+- **Perfis Autorizados:** Acesso liberado para Biomédicos, Farmacêuticos, Técnicos de Laboratório, Médicos Radiologistas, Equipe de Enfermagem e Administradores.
+- **4 Indicadores em Tempo Real no Topo:**
+  1. `Aguardando Aceite`: Total de requisições pendentes de validação técnica.
+  2. `Em Execução / Coleta`: Exames aceitos e em fase de coleta ou realização do exame de imagem.
+  3. `Laudados & Devolvidos`: Total de exames com laudo concluído e integrados de volta ao PEP.
+  4. `Taxa de Liberação`: Percentual de cumprimento dos pedidos solicitados.
+
+---
+
+### 23.2. Fila de Trabalho (Bancada Técnica) & Aceite de Pedidos
+Ao abrir a bancada de trabalho, o setor técnico visualiza os cards de cada requisição hospitalar:
+- **Rastreabilidade Imediata:** Cada cartão exibe com clareza:
+  - **Paciente:** Nome completo, idade, número de prontuário e leito (quando internado).
+  - **Médico Solicitante & CRM:** Identificação completa de quem prescreveu o exame.
+  - **Setor de Origem:** Pronto-Socorro (PS), UTI Geral, Consultórios Eletivos, Leitos de Internação ou Observação.
+  - **Data, Hora e Tempo Decorrido:** Permite priorizar exames de urgência e emergência dentro do SLA.
+- **Aceite Técnico & Confirmação Visual Inteligente (v2.9.30):**
+  - **Aceite em Lote:** O botão azul `✓ Aceitar Todos` aprova todos os exames pendentes de uma só vez.
+  - **Selo Subentendido de Aceite Concluído:** Assim que acionado, o botão de ação desaparece e é automaticamente substituído pelo selo verde de confirmação `[✓ Aceito (HH:MM)]`, deixando claro e evidente que a bancada técnica já registrou o aceite e que o pedido está em andamento.
+  - **Chips de Status por Exame:** Cada exame na lista ganha um marcador visual: `[✓ Aceito / Em Análise]` (azul), `[Aguardando Aceite]` (âmbar) ou `[✓ Laudado]` (verde).
+  - **Aceite Individual:** Possibilidade de aceitar exame por exame em requisições mistas antes de laudar.
+- **Impressão da Requisição de Bancada:** O botão de impressora gera a guia de trabalho para apoiar a coleta de sangue beira-leito ou o posicionamento na sala de radiologia.
+
+---
+
+### 23.3. Digitação de Laudos & Devolução Automática ao Prontuário
+Quando o exame é concluído, o profissional clica em `✍️ Digitar Laudo`:
+- **Modelos Pré-Formatados Inteligentes:**
+  - **Exames de Imagem (Raio-X, Tomografia, Ultrassom):** O sistema carrega a estrutura padrão de radiologia com *Técnica*, *Análise Comparativa*, *Achados Radiológicos* e *Impressão Diagnóstica*.
+  - **Exames Laboratoriais (Hemograma, Bioquímica, Eletrólitos):** O modal sugere a tabela com parâmetros e valores de referência.
+- **Conclusão Diagnóstica & Responsável Técnico:** Campo específico para a assinatura técnica do biomédico ou radiologista com número de conselho (CRBM / CRM).
+- **Devolução Instantânea:**
+  - O laudo é gravado no encontro clínico do paciente no PEP.
+  - O médico assistente visualiza o badge verde `✓ Laudo Liberado` com prévia do texto direto na evolução clínica e no histórico de exames.
+  - No painel Kanban do Pronto-Socorro, o paciente recebe o aviso visual `✅ Laudos Prontos — Chamar para Conduta`, permitindo reavaliação médica ágil e reduzindo o tempo de espera no hospital.
+
+---
+
+### 23.4. Relatórios & Indicadores SADT (Analytics)
+A sub-aba **Relatórios & Indicadores** oferece à diretoria clínica e gerência de diagnóstico:
+1. **Demandas por Modalidade:** Divisão visual entre Análises Clínicas, Radiologia Convencional (Raio-X), Tomografia, Ultrassonografia e Eletrocardiograma.
+2. **Distribuição por Setor de Origem:** Comparativo de requisições vindas do Pronto-Socorro, UTI, Enfermaria e Consultórios.
+3. **Médicos Mais Demandantes:** Relação dos profissionais com maior número de solicitações e respectivos percentuais de laudos emitidos.
+4. **Top 10 Exames Mais Solicitados:** Gráfico de barras indicando os exames de maior volume no período.
+5. **Emissão de Relatório Oficial:** O botão `🖨️ Imprimir Relatório SADT` gera uma folha executiva em PDF para reuniões de comissão hospitalar e prestação de contas SUS/ANS.
+
+---
+
+### 23.5. Janelas Flutuantes de Confirmação & Alertas Padronizados (v2.9.31)
+Com a versão **2.9.31**, os pop-ups nativos do navegador foram completamente substituídos pelas janelas flutuantes customizadas do próprio Health Nexus (`showCustomConfirm` e `showCustomAlert`):
+- **Identidade Visual Hospitalar:** Telas de confirmação (como a confirmação de Alta da Observação no Pronto-Socorro e as altas no Kanban) agora utilizam efeito de vidro fosco (*backdrop blur 10px*), paleta escura com bordas iluminadas e cabeçalhos com cores temáticas:
+  - Verde hospitalar (`#10b981`) para confirmações de alta médica e conclusões clínicas;
+  - Âmbar (`#f59e0b`) para avisos e condutas que exigem atenção;
+  - Vermelho (`#ef4444`) para ações críticas ou exclusões;
+  - Azul institucional (`#0284c7`) para mensagens informativas.
+- **Destaque Assistencial:** A mensagem exibe o nome do paciente em destaque e explica de forma clara os efeitos da ação (registro de data, horário e desfecho no prontuário).
+- **Acessibilidade e Rapidez:** O profissional pode pressionar `Enter` para confirmar imediatamente ou `Escape` para fechar e cancelar, além de poder clicar no botão de fechar (x) ou fora do modal.
+
+---
+
+## 24. 🧭 Smart Flow Guide — Guia de Fluxo Inteligente & Governança Clínica (v2.9.37)
+
+O **Smart Flow Guide** é o copiloto de governança assistencial do Health Nexus, projetado para orientar os profissionais de saúde e recepcionistas passo a passo pela jornada do paciente dentro do hospital.
+
+### 24.1. Posicionamento e Acoplamento Flexível em 4 Direções
+O Guia de Fluxo oferece ancoragem ergonômica que se adapta ao fluxo de trabalho do operador:
+- **Lateral Direita ou Esquerda (Painel Vertical):** Ocupa 420px na borda selecionada, com visão completa do paciente ativo, histórico de etapas, radar hospitalar e atalhos rápidos.
+- **Topo ou Base (Barra Cockpit Horizontal):** Altura calibrada de 86px com stepper horizontal das 7 etapas hospitalares e Card de Ação Recomendada em detalhe com botão verde de 1-clique.
+- **Card Flutuante Livre:** Arraste livre pelo cabeçalho para qualquer ponto da tela.
+- **Seletor Rápido de Fixação:** Através do ícone de ancoragem (`hn-fg-dock-picker-btn`), o usuário escolhe a posição com 1 clique ou simplesmente arrasta a alça do painel em direção à borda desejada.
+
+### 24.2. Suporte Integral ao Modo Claro (Light Theme)
+Na versão **2.9.37**, o Smart Flow Guide recebeu harmonização visual completa para o **Modo Claro**:
+- **Eliminação de Fundo Escuro Destoante:** Ao alternar para o tema claro pelo botão de tema no topo, o painel do fluxo transiciona instantaneamente para um visual clean com fundo em vidro fosco claro (`rgba(255, 255, 255, 0.96)`).
+- **Contraste e Legibilidade Hospitalar:** Títulos, badges e descrições das condutas ganharam tipografia nítida em tons de ardósia escuro (`#0f172a` e `#334155`), perfeitamente legíveis mesmo sob luz solar ou iluminação hospitalar intensa.
+- **Card de Ação Recomendada:** Fundo em suave gradiente azul-celeste (`#f0f9ff` a `#e0f2fe`), com borda sutil e botão verde de avanço de fluxo (`[ ➕ Cadastrar Novo Paciente Agora ➔ ]`) mantido em evidência.
+- **Radar e Subcards Integrados:** Os cartões de censo do radar e seleção de pacientes ganharam fundo branco puro, sombras suaves e métricas coloridas de alta legibilidade.
+
+### 24.3. Tipografia Substancialmente Ampliada & Alto Contraste (v2.9.38)
+Para garantir máxima facilidade e conforto na leitura tanto em ambientes de recepção quanto em consultórios e postos de enfermagem:
+- **Título da Ação:** Ampliado para `1.08rem` com peso `800` (negrito expressivo) e entrelinhas calibrado (`1.35`), tornando a próxima etapa imediatamente visível à primeira vista.
+- **Descrição da Conduta:** Ampliada para `0.90rem` com entrelinhas de `1.6` e peso `500`, extinguindo qualquer impressão de texto miúdo ou compacto.
+- **Badge de Status:** Pílula ampliada para `0.78rem` com negrito `800` e espaçamento refinado.
+- **Botão de Ação Padronizado:** Altura mínima de `48px`, padding `12px 20px`, fonte `0.95rem` em negrito `800` e estritamente 1 único sinal `➕` (`[ ➕ Cadastrar Novo Paciente Agora ➔ ]`).
+### 24.4. Eliminação Definitiva do Fundo Preto no Modo Claro (v2.9.39)
+Para assegurar harmonia visual absoluta quando o hospital opera no **Modo Claro (Light Theme)**:
+- **Resolução de Precedência Dinâmica no JavaScript:** As diretivas inline que forçavam fundo preto (`rgba(11, 15, 25, 0.98)`) foram substituídas por detecção reativa do tema (`document.body.classList.contains('light-theme')`), atribuindo fundo claro translúcido (`rgba(255, 255, 255, 0.98)`) em todos os modos: Painel Lateral (Direito/Esquerdo), Barra Horizontal Cockpit (Topo/Base), Card Flutuante Livre e Pílula Minimizada.
+- **Cabeçalho & Rodapé Claros:** O cabeçalho do painel adotou tonalidade `#f8fafc` com tipografia em ardósia escura `#0f172a`, e o rodapé de atalhos e dicas adotou acabamento suave com botões integrados em azul assistencial.
+- **Stepper & Subcards Sem Resíduos Escuros:** A trilha de 7 etapas, os cartões de seleção de paciente, o radar hospitalar e os chips rápidos renderizam com fundos claros, eliminando qualquer contraste pesado ou sensação de elemento destoante.
+
+### 24.5. Alto Contraste & Legibilidade Aprimorada no Hover dos Cards (v2.9.40)
+Na versão **2.9.40**, a experiência de interação e foco nos cards do Smart Flow Guide foi refinada:
+- **Zero Ilegibilidade no Modo Claro:** Ao posicionar o cursor ou focar o Card de Ação Recomendada (`hn-fg-action-card` e `hn-fg-horiz-action-card`), o card permanece em suave gradiente azul-celeste luminoso (`#ffffff` a `#e0f2fe`), com borda azul-oceano e texto grafite escuro de alto contraste (`#0f172a` para títulos e `#1e293b` para descrições). Foi eliminado o escurecimento acidental que deixava letras pretas sobre fundo preto.
+- **Brilho e Nitidez no Modo Escuro:** No tema noturno, ao interagir com o card, a superfície mantém seu azul-marinho profundo e as letras ganham cor branca pura (`#ffffff`) com texto de apoio em tom claro (`#f1f5f9`), proporcionando conforto visual imediato à equipe assistencial.
+- **Estabilidade em Subcards, Radar e Atalhos:** Os cards de identificação do paciente, métricas do radar hospitalar e botões de atalhos rápidos agora possuem transições estáveis e legíveis em qualquer iluminação.
+
+### 24.6. IA Clínica (Nexus AI), Ações Diretas com Nome Completo & Launcher Nativo (v2.9.44)
+Na versão **2.9.44**, o Guia de Fluxo Inteligente passou a atuar como copiloto ativo nas áreas críticas do hospital:
+- **Priorização por IA na Central de Exames (SADT):** Quando o operador entra na aba *Exames & Laboratório*, a **Nexus AI** avalia a fila pendente, destaca o caso mais urgente (`Emergência` > `Urgente` > `Rotina` + maior tempo de espera) com selo `IA: ALERTA DE EMERGÊNCIA CRÍTICA`, exibe o nome completo do paciente e abre o modal de digitação de laudo em 1 clique.
+- **Re-chamada Rápida no Painel TV:** O card flutuante identifica quem está na ordem de chamada e disponibiliza o botão direto `Re-chamar [Nome] no Telão ➔`.
+- **Internação Confiável em Leito Hospitalar:** Na Gestão de Leitos, o botão `Internar [Nome Completo] em Leito Agora ➔` abre o formulário de admissão de forma garantida a partir de qualquer aba, carrega os leitos vagos e já pré-seleciona o paciente em foco.
+- **Guardião de Fluxo Estabilizado:** Avisos de quebra de sequência ou prioridade clínica exibem título e orientação claros, sem mensagens incompletas.
+- **Launcher Nativo no Google Chrome:** Ao iniciar o sistema localmente pelo `iniciar-sistema.bat`, o aplicativo prioriza o Google Chrome em modo janela dedicada e encerra automaticamente o servidor local quando a janela é fechada.
+
+---
+
+## 25. 🏷️ Emissão de Etiquetas Hospitalares, Kit Admissão & Impressão Térmica / A4 (v2.9.41)
+
+O Health Nexus conta com um módulo completo de emissão de etiquetas hospitalares (pulseiras de identificação e etiquetas para tubos de exames/frascos de laboratório), acessível tanto na **Consulta Dinâmica** quanto nos fluxos assistenciais.
+
+### 25.1. Múltiplas Cópias e Seletores Rápidos de Quantidade
+Para atender com agilidade as rotinas de triagem e postos de enfermagem:
+- **Pulseiras do Paciente (100x30mm):** Controles de ajuste fino (`-` e `+`) com atalhos de seleção imediata `[ 1x ]` ou `[ 2x ]`. Contém Nome Completo, Número do Atendimento, Setor, Data/Hora, Registro e QR Code de segurança CFM/SUS.
+- **Etiquetas de Amostras e Tubos (50x30mm):** Controles de quantidade com atalhos diretos `[ 3x ]`, `[ 5x ]`, `[ 8x ]` e `[ 10x ]` para identificação de múltiplos tubos de coleta de sangue (EDTA, bioquímica, coagulograma), urina, frascos de biópsia e prontuário físico.
+
+### 25.2. Botão "Imprimir Kit Admissão" em 1 Clique
+- O botão de destaque principal `🚀 Imprimir Kit Admissão` dispara conjuntamente as pulseiras e a quantidade selecionada de etiquetas de amostras (padrão: 1 Pulseira + 4 Tubos), agilizando a entrada do paciente no Pronto-Socorro ou Internação.
+- Botões complementares permitem emitir separadamente apenas pulseiras ou apenas etiquetas de tubos quando necessário.
+
+### 25.3. Suporte Duplo: Impressora Térmica Contínua ou Folha A4 Comum
+- **🏷️ Impressora Térmica (Zebra / Argox / Elgin / Datamax):** Cada etiqueta é emitida no corte milimétrico exato (`100x30mm` e `50x30mm`) com quebra de página automática no rolo contínuo, sem sobras de papel.
+- **📄 Folha A4 Comum / PDF:** Para postos que utilizam impressoras convencionais (Laser ou Jato de Tinta) ou exportação em PDF, o sistema organiza os itens em uma grade estruturada (pulseiras no topo e tubos em colunas alinhadas), com linhas pontilhadas de recorte que evitam qualquer desperdício de papel.
+- **Vetores SVG Nítidos:** O Código de Barras e o QR Code são gerados em SVG vetorial de alta definição, garantindo leitura instantânea em leitores ópticos mesmo em impressões de 203 DPI.
+
+### 25.4. Integração com Cartelas Autoadesivas Pimaco 6180 & 6281 (v2.9.42)
+Para unidades de saúde e laboratórios que utilizam impressoras convencionais (Laser ou Jato de Tinta) com folhas de etiquetas adesivas Pimaco:
+- **📄 Cartela Pimaco 6180 / 6080 (30 etiquetas por folha A4):**  
+  Diagramada com precisão milimétrica em 3 colunas por 10 linhas (`66,7 × 25,4 mm`). Contém identificação do paciente, atendimento, setor/leito, data/hora e código de barras compacto. Ideal para tubos de sangue, urina, frascos e prontuário físico.
+- **📄 Cartela Pimaco 6281 / 6181 (20 etiquetas por folha A4):**  
+  Diagramada em 2 colunas por 10 linhas (`101,6 × 25,4 mm`), proporcionando formato alongado excelente para pulseiras adesivas, etiquetas de leito e identificação de pastas médicas. Acompanha QR Code de segurança CFM/SUS.
+- **💡 Posição Inicial Customizada (Aproveitamento Total de Folhas):**  
+  Caso o posto já tenha utilizado algumas etiquetas de uma folha aberta, o operador pode definir em qual etiqueta iniciar a impressão (ex: *iniciar na etiqueta nº 5*). O sistema preserva em branco os espaços já destacados, impedindo qualquer perda de papel.
+- **⚡ Botões de Preenchimento Rápido:**  
+  Atalhos de 1 clique para `Preencher Folha Inteira (30 un ou 20 un)` ou `Preencher 1 Coluna (10 un)`.
+
+![Figura 25.1: Emissão de Etiquetas Térmicas e Cartelas Adesivas Pimaco — Modelos 6180 e 6281 com Seleção de Posição Inicial](docs/screenshots/18-etiquetas-pimaco.png)
+
+---
+
+*Manual do Usuário e Guia Operacional Definitivo homologado para a versão 2.9.44 do Health Nexus. Todos os direitos reservados.*

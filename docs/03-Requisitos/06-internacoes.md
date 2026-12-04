@@ -35,6 +35,7 @@ stateDiagram-v2
 5.  **Ciclo de Higienização Automatizado**: Ao registrar a alta médica do paciente, o status do leito é alterado automaticamente para `Higienização`, com botão de liberação em 1 clique para retorno a `Vago`.
 6.  **Sincronização Atômica e Destaque Spotlight Pulsante**: Ao concluir a alocação de leito ou transferência do PEP, o sistema invalida de forma imediata o cache local de leitos e atendimentos (`/transfer-to-bed`, `/admit`), aplicando destaque visual pulsante (`patient-pulse-selected patient-spotlight-glow`) e badge `⚡ Paciente em Foco` no card do leito recém-ocupado, com scroll suave centralizado.
 7.  **Preservação do Foco Clínico no Guia de Fluxo (Smart Flow Guide)**: Na etapa de leitos com paciente internado ativo, o card do fluxo hospitalar prioriza a assistência médica diária (`Evolução Médica no PEP` como ação primária), disponibilizando atalhos secundários para concessão de alta, foco no leito e visualização no Kanban. O direcionamento para Faturamento TISS é condicionado estritamente à homologação prévia da alta médica.
+8.  **Abertura Resiliente do Modal de Internação com Nome Completo (v2.9.44)**: Ao acionar o botão `Internar [Nome Completo] em Leito Agora` no Guia de Fluxo, o sistema preserva o modal `#modal-admit-bed` contra fechamento acidental, carrega automaticamente os leitos vagos caso a lista ainda não tenha sido populada e já pré-seleciona o paciente ativo pelo nome completo e CPF.
 
 ---
 

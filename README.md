@@ -1,12 +1,20 @@
 # Health Nexus — Sistema de Gestão Hospitalar
 
-**Versão:** `2.9.43`  
-**Status:** Em produção (Production-Ready)  
-**Última atualização:** Outubro 2026
+**Versão:** `2.9.44`  
+**Status:** Em produção  
+**Última atualização:** Dezembro 2026
 
 ---
 
 ## 📘 Documentação & Manual do Usuário
+
+- 🤖 **Guia de Fluxo com IA Clínica (Nexus AI), Ações Diretas com Nome Completo & Pacote Completo de Manuais (v2.9.44):**
+  1. **Priorização Inteligente na Central de Exames (SADT):** O Guia de Fluxo analisa a fila de exames pendentes e destaca o paciente de maior risco (Emergência > Urgente > Rotina) e maior tempo de espera, exibindo o nome completo e abrindo o modal de digitação de laudo com 1 clique.
+  2. **Re-chamada Direta no Painel TV:** O card flutuante exibe o nome do paciente da vez na ordem de chamada e disponibiliza o botão direto `Re-chamar no Telão`, reduzindo deslocamentos e agilizando a sala de espera.
+  3. **Internação em Leito pelo Card Flutuante:** O botão de internação na Gestão de Leitos exibe o nome completo do paciente, abre o formulário de admissão de forma confiável a partir de qualquer aba e já traz o paciente pré-selecionado com os leitos vagos carregados.
+  4. **Guardião de Fluxo Estabilizado & Escalas em PDF:** Correção definitiva de avisos do Guardião de Fluxo, novo modal de **Escalas de Trabalho** (`Abrir Escalas`) com filtros por equipe e exportação em PDF com logomarca oficial, além de salas de consultório ordenadas alfabeticamente com vínculo direto aos médicos cadastrados.
+  5. **Launcher Nativo no Google Chrome & Menu com Feixe Líquido:** Abertura priorizada no Google Chrome com encerramento sincronizado do servidor local ao fechar a janela, e navegação lateral com transição fluida de foco entre abas.
+  6. **Documentação & Prints 100% Renovados:** Todos os 23 prints reais foram atualizados diretamente do sistema em produção — incluindo as novas telas de **Exames & Laboratório (SADT)**, **Sala de Observação do PS**, **Escalas de Trabalho**, **Financeiro** e **Modal de Internação** — com recompilação completa dos manuais em HTML, Markdown e PDF.
 
 - 🔍 **Busca em Tempo Real & Manuais Sincronizados (v2.9.43):**
   1. **Motor de Busca Semântica & NLP Ampliado:** Expansão de sinônimos semânticos e indexação completa para etiquetas hospitalares, cartelas Pimaco (6180/6281), rolos térmicos, pulseiras, tubos/amostras, kits de admissão e consulta dinâmica.

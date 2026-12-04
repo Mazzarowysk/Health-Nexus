@@ -1,6 +1,6 @@
 # Manual de Fluxo Operacional & Jornada Assistencial do Paciente
 ## Processos Clínicos, Triagem Manchester, Chamadas com Voz, Apoio à Decisão e Regulação Hospitalar
-### Health Nexus v2.8.1 — Documentação Operacional de Gestão Clínica & Hospitalar
+### Health Nexus v2.9.44 — Documentação Operacional de Gestão Clínica & Hospitalar
 
 ---
 
@@ -124,9 +124,9 @@ A permanência em observação no Pronto-Socorro é regida pelas diretrizes do C
   2. **Cards com Sinais Vitais Completos:** Exibição da PA, FC, Temp, SpO2 e queixa do paciente em poltrona/leito de observação.
   3. **Cronômetro de Permanência em Tempo Real:** Atualização automática do tempo decorrido com sinalizadores coloridos (Seguro <6h, Alerta 6h-12h e Crítico >12h Excedido CFM).
   4. **Ações Integradas de 1-Clique:** Acesso ao PEP para evolução de enfermagem/médica, Prescrição Rápida de hidratação/analgesia, Internação em Leito Hospitalar (UTI/Enfermaria) e Alta da Observação.
-  5. **Carimbo Temporal de Alta:** Ao conceder alta na observação, o sistema finaliza o atendimento e grava o status "Alta" com data e horário no prontuário e na listagem da aba Pacientes.ro de Permanência em Tempo Real:** Atualização automática do tempo decorrido com sinalizadores coloridos (Seguro <6h, Alerta 6h-12h e Crítico >12h).
-  3. **Ações Integradas de 1-Clique:** Acesso ao PEP para evolução de enfermagem/médica, Prescrição Rápida de hidratação/analgesia, Internação em Leito Hospitalar (UTI/Enfermaria) e Alta da Observação.
-  4. **Carimbo Temporal de Alta:** Ao conceder alta na observação, o sistema finaliza o atendimento e grava o status "Alta" com data e horário no prontuário e na listagem da aba Pacientes.
+  5. **Carimbo Temporal de Alta:** Ao conceder alta na observação, o sistema finaliza o atendimento e grava o status "Alta" com data e horário no prontuário e na listagem da aba Pacientes.
+
+![Sala de Observação do Pronto-Socorro — Controle CFM 12h/24h](screenshots/20-sala-observacao-ps.png)
 
 ---
 
@@ -146,6 +146,8 @@ O módulo de TV substitui as tradicionais senhas impressas por um painel audiovi
 
 ![Painel TV de Chamadas Hospitalares](screenshots/09-painel-tv.png)
 
+> **Atalho no Guia de Fluxo (v2.9.44):** O card flutuante identifica o paciente da vez na ordem de chamada e exibe o botão direto **Re-chamar no Telão**, além do atalho **ATENDER NO CONSULTÓRIO**.
+
 ---
 
 ### ETAPA 04: ATENDIMENTO MÉDICO NO CONSULTÓRIO & PRONTUÁRIO ELETRÔNICO (PEP SOAPE)
@@ -162,6 +164,17 @@ O médico acessa a lista de consultórios e visualiza a fila ordenada estritamen
 ![Módulo de Consultórios e Fila Médica](screenshots/04-consultorios.png)
 
 ![Modal de Prontuário Eletrônico SOAPE](screenshots/11-prontuario-pep.png)
+
+---
+
+### ETAPA 04-B: CENTRAL DE EXAMES & LABORATÓRIO (SADT) COM PRIORIZAÇÃO NEXUS AI
+
+Os exames laboratoriais e de imagem solicitados no PEP entram automaticamente na bancada da **Central de Exames & Laboratório (SADT)**:
+1. **Priorização por Inteligência Clínica (Nexus AI):** O Guia de Fluxo analisa a fila pendente e destaca o exame mais crítico (`Emergência` > `Urgente` > `Rotina`) combinando risco assistencial e tempo de espera.
+2. **Abertura Direta do Laudo:** Com 1 clique no card flutuante (`Digitar Laudo de [Nome Completo]`), o biomédico ou radiologista abre o formulário de laudo diretamente para o paciente prioritário.
+3. **Devolução Automática ao PEP:** Assim que o laudo é liberado, o resultado aparece imediatamente no prontuário médico e sinaliza no Kanban que o paciente está pronto para reavaliação.
+
+![Central de Exames e Laboratório SADT com Nexus AI](screenshots/19-exames-laboratorio-sadt.png)
 
 ---
 
@@ -216,12 +229,15 @@ Quando o médico assistente define pela necessidade de internação, o paciente 
 3. **Aguardando Higienização (Amarelo):** Paciente recebeu alta ou foi transferido; a equipe de hotelaria/limpeza é acionada para desinfecção terminal.
 4. **Em Manutenção (Cinza):** Bloqueio técnico para reparos de infraestrutura, gases medicinais ou isolamento epidemiológico.
 
-#### Inovações e Sincronização em Tempo Real (v2.8.1):
+#### Inovações e Sincronização em Tempo Real (v2.9.44):
+- **Internação Direta pelo Card Flutuante:** Ao clicar em `Internar [Nome Completo] em Leito Agora` no Guia de Fluxo, o modal de admissão abre imediatamente com os leitos vagos carregados e o paciente ativo já pré-selecionado pelo nome completo e CPF.
 - **Destaque Visual Spotlight Pulsante:** Ao alocar um paciente (admissão direta ou transferência via prontuário PEP), o sistema sincroniza e invalida o cache de leitos e atendimentos de forma imediata. O card correspondente passa a pulsar visualmente (`patient-pulse-selected patient-spotlight-glow`), recebe o selo `⚡ Paciente em Foco` e o mapa de leitos realiza auto-scroll centralizado para fácil localização.
 - **Proteção Automática de Filtros:** Se o filtro de setor da tela de leitos estiver em uma ala divergente (ex: focado em *Pediatria* para um leito de *Observação*), o sistema automaticamente restaura a exibição para *Todos os Setores*, evitando que o leito ocupado fique invisível.
-- **Foco Assistencial no Guia de Fluxo (Smart Flow Guide):** Na Etapa 6 de 6 (Leitos), o card do fluxo mantém o foco na internação ativa: o botão primário abre a **Evolução Médica no PEP** e oferece ações secundárias para **Conceder Alta**, **Focar no Leito** e **Ver no Kanban**, garantindo que o faturamento só seja sugerido após a efetiva alta hospitalar.
+- **Foco Assistencial no Guia de Fluxo (Smart Flow Guide):** Na Etapa 6 (Leitos), o card do fluxo mantém o foco na internação ativa: o botão primário abre a **Evolução Médica no PEP** e oferece ações secundárias para **Conceder Alta**, **Focar no Leito** e **Ver no Kanban**, garantindo que o faturamento só seja sugerido após a efetiva alta hospitalar.
 
 ![Censo de Leitos e Mapa de Ocupação Hospitalar](screenshots/05-censo-leitos.png)
+
+![Modal de Internação em Leito Hospitalar](screenshots/23-modal-internacao-leito.png)
 
 ---
 
@@ -317,5 +333,5 @@ A tabela abaixo define os papéis funcionais de cada membro da equipe hospitalar
 
 ---
 
-*Manual de Fluxo Operacional e Jornada Assistencial do Paciente — Health Nexus v2.8.0*  
+*Manual de Fluxo Operacional e Jornada Assistencial do Paciente — Health Nexus v2.9.44*  
 *Documento aprovado pela Diretoria Técnica Médica e Gerência de Engenharia Hospitalar.*

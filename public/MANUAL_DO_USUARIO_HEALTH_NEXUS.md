@@ -1,11 +1,11 @@
-# 📘 Manual do Usuário Completo & Guia Operacional — Health Nexus (v2.9.43)
+# 📘 Manual do Usuário Completo & Guia Operacional — Health Nexus (v2.9.44)
 
-> **Health Nexus v2.9.43 — Gestão Hospitalar, Suporte Clínico Integrado & Faturamento TISS 4.01**  
-> Guia operacional e prático para equipes de recepção, enfermagem, médicos, farmácia e faturamento: telas, fluxos de atendimento, apoio à decisão clínica (CDSS), alertas de segurança medicamentosa, protocolos de emergência, prontuário eletrônico (PEP), catálogo completo de Raio-X e busca com sinônimos médicos, acompanhamento clínico estruturado (alergias e comorbidades), gestão de leitos, consulta dinâmica multi-modalidade, emissão de etiquetas hospitalares (pulseira e amostras) com suporte a rolo térmico contínuo, cartelas adesivas Pimaco 6180 (30 un) e Pimaco 6281 (20 un) com posição inicial customizada, kanban de internação resiliente, estoque hospitalar essencial abastecido, circuito fechado de dispensação, relatórios analíticos de Exames & SADT, Smart Flow Guide com alto contraste garantido no hover/ativação de cards, tipografia ampliada e botão verde de ação padronizado (+ único). Testado e homologado com 100% das 18 abas operacionais.
+> **Health Nexus v2.9.44 — Gestão Hospitalar, Suporte Clínico Integrado & Faturamento TISS 4.01**  
+> Guia operacional prático para equipes de recepção, enfermagem, médicos, laboratório, farmácia e faturamento: telas, fluxos de atendimento, apoio à decisão clínica (CDSS), priorização inteligente com **Nexus AI** no Guia de Fluxo, alertas de segurança medicamentosa, protocolos de emergência, prontuário eletrônico (PEP), central completa de Exames & Laboratório (SADT), Sala de Observação do PS (Resolução CFM nº 2.079/14), gestão de leitos com internação direta pelo card flutuante, Escalas de Trabalho com exportação em PDF oficial, Consulta Dinâmica multi-modalidade, emissão de etiquetas hospitalares (rolo térmico contínuo e cartelas Pimaco 6180/6281), Kanban de internação e faturamento TISS v4.01. Homologado com 100% dos módulos operacionais e 23 capturas atualizadas do sistema em produção.
 
 ---
 
-## 🗺️ Fluxograma Geral Integrado do Fluxo Hospitalar (v2.8.0)
+## 🗺️ Fluxograma Geral Integrado do Fluxo Hospitalar (v2.9.44)
 
 O fluxograma abaixo mapeia a correlação contínua entre as etapas assistenciais e operacionais da plataforma Health Nexus:
 
@@ -767,6 +767,8 @@ Na aba **Leitos**, o hospital monitora a taxa de ocupação em tempo real, giros
 
 ![Figura 8.2: Kanban Hospitalar — Gestão de Pacientes Internados por Setor](docs/screenshots/06-kanban-internacao.png)
 
+![Figura 8.3: Modal de Internação em Leito — Abertura Direta pelo Guia de Fluxo com Seleção de Leito Vago e Paciente](docs/screenshots/23-modal-internacao-leito.png)
+
 ### 🛏️ Tabela do Censo Hospitalar e Mapa de Leitos
 
 | Leito ID | Setor / Ala Hospitalar | Paciente Alocado | Diagnóstico de Internação | Tempo Internado | Status do Leito | Ações Permitidas |
@@ -796,6 +798,8 @@ Na aba **Leitos**, o hospital monitora a taxa de ocupação em tempo real, giros
 Na aba **Agenda**, realiza-se a marcação, controle de presença e integração com lembretes via WhatsApp.
 
 ![Figura 9.1: Agenda de Consultas — Grade Horária e Lembretes WhatsApp](docs/screenshots/13-agenda.png)
+
+![Figura 9.2: Escalas de Trabalho & Plantões — Gestão de Turnos de Médicos e Enfermeiros com Botão Abrir Escalas e Exportação PDF Oficial](docs/screenshots/21-escalas-trabalho.png)
 
 ### 📅 Tabela de Operações da Grade de Agendamentos
 
@@ -877,6 +881,8 @@ Na aba **Faturamento TISS**, gerenciam-se as guias de convênio, auditoria de pr
 
 ![Figura 11.1: Faturamento TISS — Auditoria Preventiva e Procedimentos TUSS](docs/screenshots/08-faturamento-tiss.png)
 
+![Figura 11.2: Gestão Financeira — Fluxo de Caixa, Títulos a Receber e Baixa de Pagamentos](docs/screenshots/22-financeiro.png)
+
 ### 💰 Tabela de Guias e Lotes de Faturamento TISS
 
 | Guia ID | Beneficiário | Convênio / Operadora | Código TUSS Principal | Valor Total | Status de Faturamento | Ações Disponíveis |
@@ -948,6 +954,8 @@ O **Painel TV** opera em tela cheia na sala de espera para direcionamento sonoro
 
 ![Figura 13.1: Painel TV — Chamador Audiovisual de Senhas com Voz Sintetizada pt-BR](docs/screenshots/09-painel-tv.png)
 
+> **Novo na v2.9.44:** O card flutuante no Painel TV exibe automaticamente o nome do próximo paciente (ou do paciente já chamado) com botão direto `📢 Re-chamar [Nome] no Telão ➔` e atalho `ATENDER NO CONSULTÓRIO`, agilizando a condução na sala de espera.
+
 ### 📺 Tabela de Elementos do Painel TV
 
 | Componente da Tela | Função Visual / Sonora | Tecnologia Envolvida | Benefício para o Paciente |
@@ -973,6 +981,8 @@ O **Painel TV** opera em tela cheia na sala de espera para direcionamento sonoro
 Painel de controle de gargalos clínicos e permanência de pacientes em observação no PS acima de 12 horas.
 
 ![Figura 14.1: Central de Estagnação — Monitoramento de Permanência Prolongada no PS](docs/screenshots/10-estagnacao.png)
+
+![Figura 14.2: Sala de Observação do Pronto-Socorro — Controle de Permanência 12h/24h (Resolução CFM nº 2.079/14)](docs/screenshots/20-sala-observacao-ps.png)
 
 ### ⏳ Tabela de Níveis de Alerta de Permanência (PS 12h)
 
@@ -1266,7 +1276,9 @@ A sub-aba da Fila de Prescrições já vem alimentada com prescrições ativas p
 <a id="sec-23"></a>
 ## 23. 🔬 Central de Exames & Laboratório (SADT): Aceite Técnico, Laudos & Relatórios Gerenciais (v2.9.29)
 
-A versão **2.9.29** entrega a central exclusiva de **Exames & Laboratório** (SADT - Serviço de Apoio Diagnóstico e Terapêutico), estabelecendo o ciclo fechado de solicitação, aceite, digitação de laudo e devolução direta ao prontuário médico:
+A versão **2.9.29** entregou a central exclusiva de **Exames & Laboratório** (SADT - Serviço de Apoio Diagnóstico e Terapêutico), ampliada na **v2.9.44** com priorização clínica por inteligência artificial (**Nexus AI**) diretamente no Guia de Fluxo:
+
+![Figura 23.1: Central de Exames & Laboratório (SADT) — Bancada Técnica com Recomendação Nexus AI e Guardião de Fluxo](docs/screenshots/19-exames-laboratorio-sadt.png)
 
 ### 23.1. Visão Geral da Central SADT & Acesso Rápido
 - **Menu Lateral Dedicado:** A aba **Exames & Laboratório** (`fa-microscope`) conta com badge azul destacando a quantidade de pedidos que aguardam aceite do setor técnico.
@@ -1366,6 +1378,14 @@ Na versão **2.9.40**, a experiência de interação e foco nos cards do Smart F
 - **Brilho e Nitidez no Modo Escuro:** No tema noturno, ao interagir com o card, a superfície mantém seu azul-marinho profundo e as letras ganham cor branca pura (`#ffffff`) com texto de apoio em tom claro (`#f1f5f9`), proporcionando conforto visual imediato à equipe assistencial.
 - **Estabilidade em Subcards, Radar e Atalhos:** Os cards de identificação do paciente, métricas do radar hospitalar e botões de atalhos rápidos agora possuem transições estáveis e legíveis em qualquer iluminação.
 
+### 24.6. IA Clínica (Nexus AI), Ações Diretas com Nome Completo & Launcher Nativo (v2.9.44)
+Na versão **2.9.44**, o Guia de Fluxo Inteligente passou a atuar como copiloto ativo nas áreas críticas do hospital:
+- **Priorização por IA na Central de Exames (SADT):** Quando o operador entra na aba *Exames & Laboratório*, a **Nexus AI** avalia a fila pendente, destaca o caso mais urgente (`Emergência` > `Urgente` > `Rotina` + maior tempo de espera) com selo `IA: ALERTA DE EMERGÊNCIA CRÍTICA`, exibe o nome completo do paciente e abre o modal de digitação de laudo em 1 clique.
+- **Re-chamada Rápida no Painel TV:** O card flutuante identifica quem está na ordem de chamada e disponibiliza o botão direto `Re-chamar [Nome] no Telão ➔`.
+- **Internação Confiável em Leito Hospitalar:** Na Gestão de Leitos, o botão `Internar [Nome Completo] em Leito Agora ➔` abre o formulário de admissão de forma garantida a partir de qualquer aba, carrega os leitos vagos e já pré-seleciona o paciente em foco.
+- **Guardião de Fluxo Estabilizado:** Avisos de quebra de sequência ou prioridade clínica exibem título e orientação claros, sem mensagens incompletas.
+- **Launcher Nativo no Google Chrome:** Ao iniciar o sistema localmente pelo `iniciar-sistema.bat`, o aplicativo prioriza o Google Chrome em modo janela dedicada e encerra automaticamente o servidor local quando a janela é fechada.
+
 ---
 
 ## 25. 🏷️ Emissão de Etiquetas Hospitalares, Kit Admissão & Impressão Térmica / A4 (v2.9.41)
@@ -1401,4 +1421,4 @@ Para unidades de saúde e laboratórios que utilizam impressoras convencionais (
 
 ---
 
-*Manual do Usuário e Guia Operacional Definitivo homologado para a versão 2.9.43 do Health Nexus. Todos os direitos reservados.*
+*Manual do Usuário e Guia Operacional Definitivo homologado para a versão 2.9.44 do Health Nexus. Todos os direitos reservados.*

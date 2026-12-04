@@ -1,7 +1,7 @@
 # Relatório Comparativo Técnico & Diagnóstico Operacional
-## Sistema Hospitalar de Referência (Legado SUS) vs. Health Nexus (v2.9.23)
+## Sistema Hospitalar de Referência (Legado SUS) vs. Health Nexus (v2.9.44)
 
-**Data de Emissão:** Outubro de 2026  
+**Data de Emissão:** Dezembro de 2026  
 **Documento:** Auditoria de Requisitos Assistenciais e Mapeamento de Evolução de Software  
 **Elaboração:** Equipe de Arquitetura e Engenharia Clínica Health Nexus  
 
@@ -44,33 +44,34 @@ O objetivo é confrontar cada tela operacional, campo de formulário e fluxo de 
 
 ### 2. Matriz Comparativa: O Que o Health Nexus Já Possui vs. Sistema Legado
 
-| Dimensão Operacional | Sistema Legado de Referência | Health Nexus (v2.9.23) | Status Técnico |
+| Dimensão Operacional | Sistema Legado de Referência | Health Nexus (v2.9.44) | Status Técnico |
 |:---|:---|:---|:---:|
 | **Classificação de Risco** | Campo textual simples de "Prioridade" | Protocolo Manchester com 5 cores dinâmicas, temporizadores e cálculo automatizado de escore MEWS e sepse | **Superado** ⭐ |
-| **Painel de Chamadas TV** | Módulo de senha simples em terminal | Painel TV Full-Screen com chamada por voz sintetizada em português (pt-BR), aviso sonoro e tela de espera | **Superado** ⭐ |
-| **Prontuário Médico (PEP)** | Formulários desacoplados e lentos | PEP SOAPE moderno com IA Copilot 2.0 (resumo em 3 linhas), ditado por voz, validação de interações graves e autocomplete CID-10 | **Superado** ⭐ |
-| **Solicitação de Exames** | Telas separadas sem auxílio clínico | Módulo CPOE multicomplexidade, motor preditivo de exames baseado no histórico, bloqueio de duplicidades e inclusão automática no PDF | **Superado** ⭐ |
-| **Gestão de Leitos** | Listagem de texto e formulário de vagas | Censo Hospitalar visual tricolor, Kanban de Internação por 5 alas, gestão de SLAs e higienização pós-alta | **Superado** ⭐ |
+| **Painel de Chamadas TV** | Módulo de senha simples em terminal | Painel TV Full-Screen com chamada por voz sintetizada em português (pt-BR), re-chamada direta pelo Guia de Fluxo e aviso sonoro | **Superado** ⭐ |
+| **Prontuário Médico (PEP)** | Formulários desacoplados e lentos | PEP SOAPE com IA Copilot 2.0 (resumo em 3 linhas), ditado por voz, validação de interações graves e autocomplete CID-10 | **Superado** ⭐ |
+| **Solicitação & Central de Exames (SADT)** | Telas separadas sem auxílio clínico | Módulo CPOE multicomplexidade, Central SADT com priorização por IA (Nexus AI), abertura direta de laudo e devolução automática ao PEP | **Superado** ⭐ |
+| **Gestão de Leitos & Observação** | Listagem de texto e formulário de vagas | Censo Hospitalar visual tricolor, Sala de Observação CFM 12h/24h, Kanban por 5 alas e internação direta pelo card flutuante com nome completo | **Superado** ⭐ |
 | **Faturamento e Glosas** | Telas de digitação manual de guias | Emissão de guias TISS v4.01, motor de validação anti-glosa e geração de lotes XML | **Superado** ⭐ |
-| **Histórico do Paciente** | Grid tabular simples com detalhes laterais | Modal com 3 abas interativas, linha do tempo gráfica, aba de evoluções e aba exclusiva de exames solicitados | **Equivalente** ✅ |
+| **Etiquetas & Consulta Dinâmica** | Impressão rígida por terminal | Consulta Dinâmica multi-modalidade, Kit Admissão em 1 clique, rolo térmico e cartelas Pimaco 6180/6281 com posição inicial customizada | **Superado** ⭐ |
+| **Histórico do Paciente** | Grid tabular simples com detalhes laterais | Modal com 3 abas interativas, linha do tempo gráfica, aba de evoluções e aba exclusiva de exames solicitados | **Superado** ⭐ |
 
 ---
 
-### 3. Recomendações de Implementação Prioritária
+### 3. Status das Recomendações Prioritárias (100% Concluídas na v2.9.44)
 
-Com base nas melhores práticas observadas nas telas, as seguintes funcionalidades foram aprovadas para desenvolvimento imediato:
+Todas as 4 frentes priorizadas na auditoria inicial foram desenvolvidas, testadas e homologadas em produção:
 
-1. **Consulta Dinâmica de Atendimentos (Localizador Geral):**  
-   Painel de pesquisa e auditoria rápida permitindo filtrar todas as passagens do hospital por Modalidade (`Pronto Socorro`, `Internação`, `Ambulatório`, `Exames / SADT`), período de datas, médico, convênio e setor, com botões de acesso direto ao prontuário e exportação.
+1. **Consulta Dinâmica de Atendimentos (Localizador Geral) — ✅ Concluído:**  
+   Painel dedicado no menu lateral para filtrar todas as passagens do hospital por Modalidade (`Pronto Socorro`, `Internação`, `Ambulatório`, `Exames / SADT`), período, médico, convênio e setor, com acesso direto ao prontuário e emissão de etiquetas.
 
-2. **Campos Complementares do Prontuário Único SUS:**  
-   Adição no cadastro de pacientes dos campos: *Nome do Pai*, *Naturalidade (Cidade/UF)*, *Número da Pasta / Prontuário Físico* e *ID Paciente CROSS / Regulação*.
+2. **Campos Complementares do Prontuário Único SUS — ✅ Concluído:**  
+   Inclusão completa no cadastro de pacientes dos campos *Nome do Pai*, *Naturalidade (Cidade/UF)*, *Número da Pasta / Prontuário Físico* e *ID Paciente CROSS / Regulação*.
 
-3. **Rastreabilidade Explícita de Paciente Externo / SADT:**  
-   Registro e visualização das requisições de exames na linha do tempo como atendimentos de apoio diagnóstico externos, identificando o setor realizador (ex: *Tomografia, Análises Clínicas*).
+3. **Rastreabilidade Explícita de Paciente Externo / SADT — ✅ Concluído:**  
+   Central dedicada de Exames & Laboratório (SADT) com aceite técnico, priorização inteligente por IA (Emergência/Urgente/Rotina), digitação de laudos e devolução imediata ao prontuário e relatórios analíticos.
 
-4. **Impressão Térmica de Etiquetas Hospitalares:**  
-   Módulo de geração de etiquetas térmicas de identificação (pulseira do paciente com dados vitais e código de barras, e etiquetas de amostras para tubos de laboratório).
+4. **Impressão Térmica e Cartelas Pimaco de Etiquetas Hospitalares — ✅ Concluído:**  
+   Módulo completo de emissão de pulseiras (100x30mm) e etiquetas de amostras/tubos (50x30mm) com suporte a impressoras térmicas contínuas, folha A4 e cartelas adesivas Pimaco 6180 (30 un) e 6281 (20 un) com escolha de posição inicial.
 
 ---
 *Health Nexus — Tecnologia Avançada, Segurança Clínica e Cuidado Humanizado.*

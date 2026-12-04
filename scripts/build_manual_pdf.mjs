@@ -45,7 +45,7 @@ async function generateManual() {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <title>Manual do Usuário — Health Nexus v2.9.43</title>
+  <title>Manual do Usuário — Health Nexus v2.9.44</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
@@ -605,10 +605,10 @@ async function generateManual() {
 
   <div class="cover-page">
     <div class="brand-badge">
-      <i class="fa-solid fa-hospital-user"></i> Health Nexus v2.9.43
+      <i class="fa-solid fa-hospital-user"></i> Health Nexus v2.9.44
     </div>
     <h1 class="cover-title">Manual do Usuário & Guia Operacional Definitivo</h1>
-    <p class="cover-subtitle">Documentação técnica publicação-grade de todas as telas, botões, protocolos de emergência, IA preditiva, QR Code CFM, PACS DICOM, Consulta Dinâmica e etiquetas Pimaco/térmicas.</p>
+    <p class="cover-subtitle">Guia completo e prático de todas as telas, botões, protocolos de emergência, IA clínica (Nexus AI), QR Code CFM, PACS DICOM, Consulta Dinâmica, Central SADT e etiquetas Pimaco/térmicas.</p>
     <div class="cover-meta">
       <span><i class="fa-solid fa-book-open"></i> Edição Oficial 2026</span>
       <span><i class="fa-solid fa-shield-halved"></i> Triagem Manchester & CDSS</span>
@@ -766,12 +766,30 @@ async function generateManual() {
   fs.writeFileSync(htmlPath, fullHtml, 'utf8');
   console.log(`HTML gerado com sucesso em: ${htmlPath}`);
 
+  // Embutir screenshots como Data URI Base64 exclusivamente para o PDF (garante 100% dos prints no PDF via Puppeteer)
+  const pdfRenderedBody = renderedBody.replace(/src="([^"]*screenshots\/([^"]+))"/gi, (match, fullSrc, filename) => {
+    const candidates = [
+      path.resolve('public/docs/screenshots', filename),
+      path.resolve('docs/screenshots', filename)
+    ];
+    for (const cand of candidates) {
+      if (fs.existsSync(cand)) {
+        try {
+          const b64 = fs.readFileSync(cand).toString('base64');
+          const mime = cand.endsWith('.png') ? 'image/png' : 'image/jpeg';
+          return `src="data:${mime};base64,${b64}"`;
+        } catch (_) {}
+      }
+    }
+    return match;
+  });
+
   // PDF HTML COM RENDERIZAÇÃO DE VETOR E EXCELÊNCIA VISUAL
   const pdfHtml = `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Manual do Usuário — Health Nexus v2.9.43</title>
+  <title>Manual do Usuário — Health Nexus v2.9.44</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
@@ -1038,7 +1056,7 @@ async function generateManual() {
 
   <div class="pdf-cover">
     <div class="badge">
-      <i class="fa-solid fa-hospital-user"></i> Health Nexus v2.9.43
+      <i class="fa-solid fa-hospital-user"></i> Health Nexus v2.9.44
     </div>
     <h1>Manual do Usuário & Guia Operacional Definitivo</h1>
     <p>Documentação técnica e manual oficial de operações da plataforma hospitalar Health Nexus.</p>
@@ -1049,7 +1067,7 @@ async function generateManual() {
     </div>
   </div>
 
-  ${renderedBody}
+  ${pdfRenderedBody}
 
   <script>
     document.addEventListener('DOMContentLoaded', () => {
@@ -1067,8 +1085,10 @@ async function generateManual() {
       args: ['--no-sandbox', '--disable-setuid-sandbox']
     });
     const page = await browser.newPage();
+    page.setDefaultTimeout(120000);
+    page.setDefaultNavigationTimeout(120000);
     
-    await page.setContent(pdfHtml, { waitUntil: 'networkidle0' });
+    await page.setContent(pdfHtml, { waitUntil: 'load', timeout: 120000 });
 
     // Renderizar diagramas Mermaid antes da impressão para PDF
     await page.evaluate(async () => {
@@ -1087,7 +1107,7 @@ async function generateManual() {
       displayHeaderFooter: true,
       headerTemplate: `
         <div style="font-family: 'Inter', sans-serif; font-size: 8px; color: #64748b; width: 100%; padding: 0 15mm; display: flex; justify-content: space-between; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">
-          <span>🏥 Health Nexus — Sistema de Gestão Hospitalar (v2.9.43)</span>
+          <span>🏥 Health Nexus — Sistema de Gestão Hospitalar (v2.9.44)</span>
           <span>Manual do Usuário Oficial</span>
         </div>`,
       footerTemplate: `
@@ -1100,18 +1120,22 @@ async function generateManual() {
     await browser.close();
     console.log(`PDF do Manual compilado com sucesso em: ${pdfPath}`);
 
-    // Sincronização obrigatória de arquivos para public/ e src/manual.html
+    // Sincronização obrigatória de arquivos para public/, docs/10-Manuais e src/manual.html
     const publicHtml = path.resolve('public/manual_do_usuario.html');
     const publicPdf = path.resolve('public/Manual_do_Usuario_Health_Nexus.pdf');
     const publicMd = path.resolve('public/MANUAL_DO_USUARIO_HEALTH_NEXUS.md');
+    const publicManualMd = path.resolve('public/manual.md');
+    const docsManualMd = path.resolve('docs/10-Manuais/02-manual-operacional-do-usuario.md');
     const srcManualHtml = path.resolve('src/manual.html');
 
     fs.copyFileSync(htmlPath, publicHtml);
     fs.copyFileSync(pdfPath, publicPdf);
     fs.copyFileSync(mdPath, publicMd);
+    fs.copyFileSync(mdPath, publicManualMd);
+    fs.copyFileSync(mdPath, docsManualMd);
     fs.copyFileSync(htmlPath, srcManualHtml);
 
-    console.log('✓ Manuais sincronizados com sucesso em public/ e src/manual.html');
+    console.log('✓ Manuais sincronizados com sucesso em public/, docs/10-Manuais/ e src/manual.html');
   } catch (err) {
     console.error('Erro ao compilar PDF:', err);
   }
