@@ -43,7 +43,12 @@ sequenceDiagram
 ## 3. Regras de Negócio
 1.  **Imutabilidade pós-fechamento**: Uma vez assinado eletronicamente e fechado o atendimento pelo profissional de saúde, a anamnese, evolução e prescrição tornam-se **imutáveis**. Qualquer correção posterior deve ser feita exclusivamente via "Termo de Retificação" (adendo com data e assinatura do profissional), mantendo o histórico original intacto (exigência do CFM - Conselho Federal de Medicina).
 2.  **Catálogo de Medicamentos**: A prescrição médica de medicamentos deve ser vinculada à tabela de estoque ativo da farmácia hospitalar para validação de dosagens e disponibilidade física.
-3.  **Alertas de Interações**: Ao adicionar múltiplos medicamentos, o backend deve acionar regras que comparem se há interações medicamentosas graves cadastradas no banco, alertando o médico com pop-ups na tela.
+3.  **Motor CDSS 4D de Interações Medicamentosas & Segurança Farmacológica**: Ao prescrever medicamentos no PEP, o motor CDSS (`evaluatePrescriptionCDSS`) cruza os itens contra **23 classes farmacológicas indexadas por ATC (OMS) e DCB (Anvisa)**, além de consultar a **API OpenFDA**, operando em 4 dimensões simultâneas:
+    - *Dimensão 1 (DDI):* Interações fármaco × fármaco (incluindo medicações de uso contínuo da anamnese), com bloqueio absoluto para contraindicações críticas (*PDE-5 + Nitratos*, *Amiodarona + Macrolídeos/Azóis*) e alertas graves/moderados (*Varfarina + AINEs/AAS*, *Tramadol + ISRS*, *Opioides + Benzodiazepínicos*, *Betabloqueadores + Verapamil/Diltiazem*, *Lítio + AINEs*, *Digoxina + Amiodarona*).
+    - *Dimensão 2 (Alergias):* Checagem cruzada com alergias cadastradas (Dipirona, Penicilinas, AAS, AINEs, Sulfonamidas e Opioides) com bloqueio contra risco de anafilaxia.
+    - *Dimensão 3 (Condição Clínica × CID-10):* Contraindicações baseadas em sintomas e diagnósticos (PDE-5 em dor torácica/taquiarritmia, Betabloqueadores em Asma/DPOC, AINEs em DRC ou úlcera ativa).
+    - *Dimensão 4 (Duplicidade Terapêutica & Posologia Inteligente):* Alerta de duplicidade na mesma classe farmacológica e sugestão de dose, via, frequência e diluição padrão.
+4.  **Inteligência Artificial Diagnóstica (Clinical AI 2.0 & Nexus AI)**: O PEP oferece **Resumo Preditivo em 3 Linhas**, sugestão automática de pacotes de emergência por queixa (**Dor Torácica / IAM**, **AVC Agudo** e **Pacote da 1ª Hora da Sepse**), cálculo contínuo de **MEWS com Alerta de Sepse** e **Ditado Clínico por Voz (`Voice-to-SOAP` em pt-BR)**.
 
 ---
 

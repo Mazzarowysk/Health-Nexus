@@ -48,7 +48,8 @@ O objetivo é confrontar cada tela operacional, campo de formulário e fluxo de 
 |:---|:---|:---|:---:|
 | **Classificação de Risco** | Campo textual simples de "Prioridade" | Protocolo Manchester com 5 cores dinâmicas, temporizadores e cálculo automatizado de escore MEWS e sepse | **Superado** ⭐ |
 | **Painel de Chamadas TV** | Módulo de senha simples em terminal | Painel TV Full-Screen com chamada por voz sintetizada em português (pt-BR), re-chamada direta pelo Guia de Fluxo e aviso sonoro | **Superado** ⭐ |
-| **Prontuário Médico (PEP)** | Formulários desacoplados e lentos | PEP SOAPE com IA Copilot 2.0 (resumo em 3 linhas), ditado por voz, validação de interações graves e autocomplete CID-10 | **Superado** ⭐ |
+| **Prontuário Médico (PEP) & IA Diagnóstica** | Formulários desacoplados sem auxílio clínico | PEP SOAPE com **IA Diagnóstica (Clinical AI 2.0)**: resumo em 3 linhas, pacotes preditivos de emergência (IAM, AVC, Sepse), ditado por voz (`pt-BR`) e autocomplete CID-10 | **Superado** ⭐ |
+| **Interação Medicamentosa & Segurança (CDSS 4D)** | Sem validação automatizada de prescrição | **Motor CDSS em 4 Dimensões** (23 classes ATC/OMS + DCB + OpenFDA): interações fármaco×fármaco (incluindo uso contínuo), alergias, contraindicações por CID-10/sintomas e duplicidade terapêutica | **Superado** ⭐ |
 | **Solicitação & Central de Exames (SADT)** | Telas separadas sem auxílio clínico | Módulo CPOE multicomplexidade, Central SADT com priorização por IA (Nexus AI), abertura direta de laudo e devolução automática ao PEP | **Superado** ⭐ |
 | **Gestão de Leitos & Observação** | Listagem de texto e formulário de vagas | Censo Hospitalar visual tricolor, Sala de Observação CFM 12h/24h, Kanban por 5 alas e internação direta pelo card flutuante com nome completo | **Superado** ⭐ |
 | **Faturamento e Glosas** | Telas de digitação manual de guias | Emissão de guias TISS v4.01, motor de validação anti-glosa e geração de lotes XML | **Superado** ⭐ |

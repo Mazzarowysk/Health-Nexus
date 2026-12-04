@@ -103,6 +103,9 @@ flowchart TD
 - 21. [Smart Flow Guide — Adaptação por Aba, Controle de Foco & Desmarcação (v2.9.9) & Painel Lateral Acoplado](#sec-21)
 - 22. [Farmácia & Estoque Hospitalar: Catálogo Essencial Abastecido, Circuito Fechado & KPIs em Tempo Real (v2.9.27)](#sec-22)
 - 23. [Central de Exames & Laboratório (SADT): Aceite Técnico, Laudos & Relatórios Gerenciais (v2.9.29)](#sec-23)
+- 24. [Smart Flow Guide — Guia de Fluxo Inteligente & Governança Clínica](#sec-24)
+- 25. [Emissão de Etiquetas Hospitalares, Kit Admissão & Cartelas Pimaco 6180/6281](#sec-25)
+- 26. [🤖 Inteligência Artificial Clínica (Nexus AI): Apoio Diagnóstico & Motor CDSS 4D de Interação Medicamentosa](#sec-26)
 
 ---
 
@@ -1418,6 +1421,57 @@ Para unidades de saúde e laboratórios que utilizam impressoras convencionais (
   Atalhos de 1 clique para `Preencher Folha Inteira (30 un ou 20 un)` ou `Preencher 1 Coluna (10 un)`.
 
 ![Figura 25.1: Emissão de Etiquetas Térmicas e Cartelas Adesivas Pimaco — Modelos 6180 e 6281 com Seleção de Posição Inicial](docs/screenshots/18-etiquetas-pimaco.png)
+
+---
+
+<a id="sec-26"></a>
+## 26. 🤖 Inteligência Artificial Clínica (Nexus AI): Apoio Diagnóstico & Motor CDSS 4D de Interação Medicamentosa
+
+A inteligência artificial do **Health Nexus** atua diretamente ao lado do médico, do enfermeiro, do biomédico e do farmacêutico durante todo o atendimento. Em vez de funcionar como um chat isolado, ela está integrada às telas clínicas para acelerar o diagnóstico, sinalizar riscos vitais precoces e barrar erros de medicação antes que cheguem ao paciente.
+
+### 26.1. Apoio Diagnóstico Inteligente no PEP & Triagem
+
+| Recurso de IA Diagnóstica | Onde Atua no Sistema | Como Ajuda a Equipe na Prática |
+| :--- | :--- | :--- |
+| **Resumo Preditivo em 3 Linhas** | Abertura do Prontuário (PEP) | Resume automaticamente idade, classificação Manchester, queixa principal, estabilidade dos sinais vitais e a conduta inicial recomendada, poupando minutos de leitura na troca de plantão. |
+| **Protocolos de Emergência por Queixa (CPOE Preditivo)** | Solicitação de Exames & Plano no PEP | Identifica termos-chave na anamnese e sugere o pacote completo de exames e condutas para **Dor Torácica / IAM** (ECG < 10 min, Troponina, CK-MB, D-Dímero, Raio-X), **AVC Agudo** (TC de Crânio urgente, glicemia, coagulograma, NIHSS) e **Pacote da 1ª Hora da Sepse** (Lactato, 2 pares de hemoculturas, PCR, antibiótico precoce). |
+| **Escore MEWS & Alerta de Sepse** | Triagem Manchester, Observação e PEP | Pontua automaticamente PA sistólica, frequência cardíaca, temperatura, SpO2 e dor. Pontuações ≥ 5 acendem alerta crítico e combinam febre/hipotermia + taquicardia/hipotensão para disparar o **Alerta de Sepse**. |
+| **Priorização Diagnóstica (Nexus AI no SADT)** | Central de Exames & Guia de Fluxo | Analisa todos os exames pendentes no laboratório e radiologia, destaca o caso de maior risco (`Emergência` > `Urgente` > `Rotina` + maior tempo de espera) com nome completo e abre o laudo em 1 clique. |
+| **Ditado Clínico por Voz (Voice-to-SOAP)** | Evolução e Anamnese no PEP | Transcreve a fala médica em português (`pt-BR`) com pontuação falada (*"ponto final"*, *"vírgula"*, *"novo parágrafo"*), reduzindo o tempo de digitação durante o atendimento. |
+| **Autocomplete CID-10 & Sinônimos Médicos** | Diagnóstico no PEP & Exames | Localiza códigos CID-10 e exames de imagem/laboratório mesmo quando o profissional digita termos coloquiais ou abreviações clínicas. |
+
+### 26.2. Motor CDSS em 4 Dimensões para Interação Medicamentosa e Segurança Farmacológica
+
+Ao prescrever no PEP ou validar receitas na Farmácia, o motor **CDSS 4D** (`evaluatePrescriptionCDSS`) cruza cada medicamento em tempo real contra **23 classes farmacológicas indexadas por ATC (OMS), DCB (Anvisa) e nomes comerciais**, além de consultar a base internacional **OpenFDA** para bulas e eventos adversos.
+
+1. **Dimensão 1 — Interações Fármaco × Fármaco (DDI):**  
+   Avalia tanto os medicamentos digitados na prescrição atual quanto as **medicações de uso contínuo relatadas na anamnese**. Classifica o risco em `Crítica (Bloqueio)`, `Grave` ou `Moderada` com recomendação de conduta segura.
+2. **Dimensão 2 — Checagem Cruzada Fármaco × Alergias do Paciente:**  
+   Monitora o cadastro e a anamnese em busca de alergias a **Dipirona/Pirazolonas**, **Penicilinas/Beta-lactâmicos**, **AAS/Salicilatos**, **AINEs**, **Sulfonamidas** e **Opioides**. Se o médico prescrever um item da mesma classe, o sistema dispara alerta vermelho pulsante e bloqueio preventivo contra anafilaxia.
+3. **Dimensão 3 — Contraindicação Fármaco × Condição Clínica / CID-10:**  
+   Cruza o medicamento prescrito com os sintomas, diagnósticos e sinais vitais registrados:
+   - Bloqueia **Inibidores da PDE-5** (Sildenafila/Tadalafila) em pacientes com dor torácica, angina, síndrome coronariana ou taquiarritmia;
+   - Alerta contra **Betabloqueadores** em pacientes com Asma ou DPOC (risco de broncoespasmo);
+   - Alerta contra **AINEs** em pacientes com Doença Renal Crônica (DRC) ou úlcera péptica/hemorragia digestiva ativa.
+4. **Dimensão 4 — Duplicidade Terapêutica & Posologia Inteligente:**  
+   Detecta quando dois princípios ativos da mesma classe terapêutica são prescritos juntos sem benefício clínico (ex.: dois AINEs ou dois opioides) e oferece **Posologia Inteligente** com dose, via, intervalo e diluição padrão hospitalar.
+
+#### Principais Interações Medicamentosas Monitoradas (Padrão Micromedex / Lexicomp)
+
+| Associação Detectada | Severidade | Risco Clínico | Conduta Sugerida pelo CDSS |
+| :--- | :---: | :--- | :--- |
+| **Inibidores de PDE-5 (Sildenafila/Tadalafila) + Nitratos (Isossorbida/Nitroglicerina)** | 🔴 `Crítica (Bloqueio)` | Vasodilatação maciça, choque cardiogênico e risco de morte súbita | Contraindicação absoluta; respeitar janela de 24h a 48h ou trocar terapia. |
+| **Amiodarona + Macrolídeos (Claritromicina/Azitromicina) ou Azóis** | 🔴 `Crítica (Bloqueio)` | Prolongamento grave do intervalo QTc (`Torsades de Pointes`) e inibição do CYP3A4 | Substituir antimicrobiano por opção segura (ex.: Ceftriaxona ou Amoxicilina + Clavulanato) e monitorar ECG. |
+| **Betabloqueadores + Verapamil ou Diltiazem** | 🔴 `Crítica` | Bloqueio AV total (BAVT), bradicardia severa e choque | Evitar associação; monitorização eletrocardiográfica contínua se imprescindível. |
+| **Espironolactona + Suplementação de Potássio** | 🔴 `Crítica` | Hipercalemia hiperaguda e parada cardíaca | Contraindicado em normocalemia; acompanhar potássio sérico diariamente. |
+| **Amiodarona + Fluoroquinolonas (Ciprofloxacino/Levofloxacino)** | 🔴 `Crítica` | Duplo bloqueio de canais IKr e arritmia ventricular | Trocar antibiótico por classe sem prolongamento de QTc. |
+| **Varfarina + AAS ou AINEs** | 🔴 `Grave` | Hemorragia gastrointestinal volumosa e risco intracraniano | Evitar AINEs (preferir Dipirona/Paracetamol); controlar INR e associar IBP se indicado. |
+| **Tramadol + Antidepressivos ISRS/IRSN (Fluoxetina/Sertralina/Venlafaxina)** | 🔴 `Grave` | Síndrome Serotoninérgica e redução do limiar convulsivo | Monitorar tremores/hiperreflexia; preferir analgesia sem efeito serotoninérgico. |
+| **Opioides + Benzodiazepínicos (Diazepam/Midazolam/Clonazepam)** | 🔴 `Grave` | Depressão respiratória profunda e coma | Evitar associação; manter oximetria contínua e antagonistas acessíveis em ambiente hospitalar. |
+| **Estatinas (Sinvastatina/Atorvastatina) + Macrolídeos/Azóis** | 🔴 `Grave` | Rabdomiólise e lesão renal aguda por inibição do CYP3A4 | Suspender estatina temporariamente ou optar por Rosuvastatina/Pravastatina. |
+| **Lítio + AINEs** | 🔴 `Grave` | Intoxicação aguda por Lítio (nefro e neurotoxicidade) | Evitar AINEs; monitorar litiemia e usar analgésico puro. |
+| **Digoxina + Amiodarona** | 🔴 `Grave` | Intoxicação digitálica (redução de 50% no clearance renal) | Reduzir dose de Digoxina pela metade e solicitar ECG/digoxinemia. |
+| **Omeprazol + Clopidogrel** | 🟡 `Moderada` | Redução da bioativação do Clopidogrel (inibição CYP2C19) | Substituir Omeprazol por Pantoprazol ou Famotidina. |
 
 ---
 

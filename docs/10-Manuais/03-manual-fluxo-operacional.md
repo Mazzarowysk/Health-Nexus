@@ -161,6 +161,11 @@ O médico acessa a lista de consultórios e visualiza a fila ordenada estritamen
 - **P (Plano Terapêutico):** Solicitação de exames laboratoriais/imagem, conduta medicamentosa e orientações gerais.
 - **E (Evolução Assistencial):** Desfecho do atendimento: Alta com Receita, Observação no PS ou Solicitação de Internação Hospitalar.
 
+#### Inteligência Artificial Diagnóstica Integrada ao PEP (Clinical AI 2.0):
+- **Resumo Preditivo em 3 Linhas:** Ao abrir o prontuário, a IA consolida idade, risco Manchester, queixa, sinais vitais e conduta inicial recomendada.
+- **Pacotes de Emergência por Queixa (CPOE Preditivo):** A partir dos sintomas registrados, sugere automaticamente os exames e condutas dos protocolos de **Dor Torácica (IAM)**, **AVC Agudo** e **Pacote da 1ª Hora da Sepse**.
+- **Ditado Clínico por Voz (Voice-to-SOAP):** Transcrição médica em português (`pt-BR`) com pontuação falada diretamente nos campos do PEP.
+
 ![Módulo de Consultórios e Fila Médica](screenshots/04-consultorios.png)
 
 ![Modal de Prontuário Eletrônico SOAPE](screenshots/11-prontuario-pep.png)
@@ -178,17 +183,23 @@ Os exames laboratoriais e de imagem solicitados no PEP entram automaticamente na
 
 ---
 
-### ETAPA 05: PRESCRIÇÃO ELETRÔNICA & CDSS (INTERAÇÕES E ALERGIAS)
+### ETAPA 05: PRESCRIÇÃO ELETRÔNICA & MOTOR CDSS 4D (INTERAÇÕES MEDICAMENTOSAS, ALERGIAS & CONTRAINDICAÇÕES)
 
-Integrado ao Prontuário Eletrônico, o módulo de prescrição do Health Nexus conta com inteligência de suporte à decisão clínica (**CDSS**):
+Integrado ao Prontuário Eletrônico e à Farmácia, o módulo de prescrição do Health Nexus conta com o motor de apoio à decisão clínica farmacológica em **4 dimensões (CDSS 4D)**, baseado em **23 classes terapêuticas indexadas por ATC (OMS) e DCB (Anvisa)**, regras padrão-ouro Micromedex/Lexicomp e consulta complementar à **API OpenFDA**:
 
-#### Regras de Segurança Farmacológica:
-1. **Checagem Ativa de Alergias:**
-   - Se o paciente possui alergia declarada a Dipirona, Penicilinas ou AINEs e o médico tenta prescrever um desses compostos, o sistema bloqueia a emissão e emite alerta com borda vermelha pulsante.
-2. **Interações Medicamentosas de Grau Grave:**
-   - O motor analisa a combinação de medicamentos e detecta riscos de toxicidade, arritmias (prolongamento do intervalo QT) ou sinergismo nocivo (ex.: Varfarina com Ácido Acetilsalicílico ou Levofloxacino com Amiodarona).
-3. **Assinatura Digital & Carimbo do Conselho:**
-   - A prescrição é assinada com o CRM e UF do médico responsável, gerando código de validação criptográfico para conferência pela farmácia e pelo paciente.
+#### As 4 Dimensões de Proteção Farmacológica em Tempo Real:
+1. **Dimensão 1 — Interações Fármaco × Fármaco (DDI) e Uso Contínuo:**
+   - Cruza os medicamentos da receita atual entre si e também com as medicações de **uso contínuo informadas na anamnese**.
+   - **Bloqueios Absolutos (`Crítica`):** Inibidores da PDE-5 (Sildenafila/Tadalafila) + Nitratos (choque cardiogênico) e Amiodarona + Macrolídeos/Azóis (prolongamento QTc / *Torsades de Pointes* + inibição CYP3A4).
+   - **Alertas Graves e Moderados:** Betabloqueadores + Verapamil/Diltiazem (BAVT), Espironolactona + Potássio (hipercalemia), Varfarina + AAS/AINEs (hemorragia), Tramadol + ISRS/IRSN (Síndrome Serotoninérgica), Opioides + Benzodiazepínicos (depressão respiratória), Estatinas + Macrolídeos (rabdomiólise), Lítio + AINEs, Digoxina + Amiodarona e Omeprazol + Clopidogrel.
+2. **Dimensão 2 — Checagem Ativa de Alergias:**
+   - Se o paciente possui alergia declarada a Dipirona, Penicilinas/Beta-lactâmicos, AAS, AINEs, Sulfonamidas ou Opioides, o sistema bloqueia a prescrição com alerta vermelho pulsante antes que o erro aconteça.
+3. **Dimensão 3 — Contraindicação Fármaco × Condição Clínica / CID-10:**
+   - Identifica riscos diretamente a partir do quadro clínico: bloqueia PDE-5 em dor torácica/angina/taquiarritmia, alerta contra Betabloqueadores em Asma/DPOC e contraindica AINEs em Doença Renal Crônica ou úlcera péptica ativa.
+4. **Dimensão 4 — Duplicidade Terapêutica & Posologia Inteligente:**
+   - Alerta quando há dois fármacos da mesma classe na mesma receita e oferece sugestão automática de dose, via, frequência e diluição padrão hospitalar.
+5. **Assinatura Digital & Carimbo do Conselho:**
+   - A prescrição é assinada com o CRM e UF do médico responsável, gerando código de validação criptográfico e QR Code CFM para conferência pela farmácia e pelo paciente.
 
 ---
 

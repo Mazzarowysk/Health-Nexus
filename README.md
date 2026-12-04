@@ -6,6 +6,25 @@
 
 ---
 
+## 🤖 Inteligência Artificial Clínica (Nexus AI) — Apoio Diagnóstico & Interação Medicamentosa (CDSS 4D)
+
+O **Health Nexus** integra inteligência clínica diretamente nos momentos críticos do atendimento para apoiar a decisão médica e evitar eventos adversos:
+
+- **Apoio Diagnóstico por IA:**
+  - **Resumo Preditivo em 3 Linhas no PEP:** Consolida idade, triagem Manchester, queixa principal, sinais vitais e conduta inicial sugerida ao abrir o prontuário.
+  - **Protocolos de Emergência por Queixa (CPOE Preditivo):** Identifica sinais de **Dor Torácica (IAM)**, **AVC Agudo** e **Sepse (Pacote da 1ª Hora)** e sugere o conjunto de exames e medidas imediatas.
+  - **Escore MEWS & Alerta Automático de Sepse:** Monitora deterioração clínica em tempo real a partir dos sinais vitais da triagem e da observação.
+  - **Priorização Diagnóstica no SADT (Nexus AI):** Ordena automaticamente os pedidos pendentes na Central de Exames por gravidade clínica (`Emergência` > `Urgente` > `Rotina`) e tempo de espera, abrindo o laudo com 1 clique.
+  - **Ditado Clínico por Voz (Voice-to-SOAP):** Transcrição médica em português (`pt-BR`) com pontuação falada diretamente no prontuário.
+- **Segurança Farmacológica & Interação Medicamentosa (Motor CDSS 4D):**
+  - **23 Classes Farmacológicas Indexadas (ATC/OMS + DCB/Anvisa)** e integração assíncrona com a **API OpenFDA** para bulas e alertas de segurança.
+  - **Dimensão 1 — Interações Fármaco × Fármaco (DDI):** Detecta 18 interações críticas, graves e moderadas (incluindo medicações de uso contínuo da anamnese), com bloqueio absoluto para associações letais (ex.: *PDE-5 + Nitratos*, *Amiodarona + Macrolídeos/Azóis*, *Betabloqueadores + Verapamil/Diltiazem*, *Varfarina + AINEs/AAS*, *Tramadol + ISRS*, *Opioides + Benzodiazepínicos*).
+  - **Dimensão 2 — Checagem Cruzada de Alergias:** Bloqueia preventivamente prescrições conflituosas com alergias cadastradas (Dipirona, Penicilinas, AAS, AINEs, Sulfas e Opioides).
+  - **Dimensão 3 — Contraindicação Clínica × CID-10/Sintomas:** Alerta contra PDE-5 em dor torácica/taquiarritmia, Betabloqueadores em Asma/DPOC e AINEs em Doença Renal Crônica ou úlcera ativa.
+  - **Dimensão 4 — Duplicidade Terapêutica & Posologia Inteligente:** Sinaliza fármacos duplicados da mesma classe e sugere dose, via, frequência e diluição padrão hospitalar.
+
+---
+
 ## 📘 Documentação & Manual do Usuário
 
 - 🤖 **Guia de Fluxo com IA Clínica (Nexus AI), Ações Diretas com Nome Completo & Pacote Completo de Manuais (v2.9.44):**
@@ -643,6 +662,25 @@ Login padrão: **usuário** `admin` · **senha** `admin`
 
 **Status:** Em desenvolvimento ativo  
 **Última atualização:** Agosto 2026
+
+---
+
+## 🤖 Inteligência Artificial Clínica (Nexus AI) — Apoio Diagnóstico & Interação Medicamentosa (CDSS 4D)
+
+O **Health Nexus** integra inteligência clínica diretamente nos momentos críticos do atendimento para apoiar a decisão médica e evitar eventos adversos:
+
+- **Apoio Diagnóstico por IA:**
+  - **Resumo Preditivo em 3 Linhas no PEP:** Consolida idade, triagem Manchester, queixa principal, sinais vitais e conduta inicial sugerida ao abrir o prontuário.
+  - **Protocolos de Emergência por Queixa (CPOE Preditivo):** Identifica sinais de **Dor Torácica (IAM)**, **AVC Agudo** e **Sepse (Pacote da 1ª Hora)** e sugere o conjunto de exames e medidas imediatas.
+  - **Escore MEWS & Alerta Automático de Sepse:** Monitora deterioração clínica em tempo real a partir dos sinais vitais da triagem e da observação.
+  - **Priorização Diagnóstica no SADT (Nexus AI):** Ordena automaticamente os pedidos pendentes na Central de Exames por gravidade clínica (`Emergência` > `Urgente` > `Rotina`) e tempo de espera, abrindo o laudo com 1 clique.
+  - **Ditado Clínico por Voz (Voice-to-SOAP):** Transcrição médica em português (`pt-BR`) com pontuação falada diretamente no prontuário.
+- **Segurança Farmacológica & Interação Medicamentosa (Motor CDSS 4D):**
+  - **23 Classes Farmacológicas Indexadas (ATC/OMS + DCB/Anvisa)** e integração assíncrona com a **API OpenFDA** para bulas e alertas de segurança.
+  - **Dimensão 1 — Interações Fármaco × Fármaco (DDI):** Detecta 18 interações críticas, graves e moderadas (incluindo medicações de uso contínuo da anamnese), com bloqueio absoluto para associações letais (ex.: *PDE-5 + Nitratos*, *Amiodarona + Macrolídeos/Azóis*, *Betabloqueadores + Verapamil/Diltiazem*, *Varfarina + AINEs/AAS*, *Tramadol + ISRS*, *Opioides + Benzodiazepínicos*).
+  - **Dimensão 2 — Checagem Cruzada de Alergias:** Bloqueia preventivamente prescrições conflituosas com alergias cadastradas (Dipirona, Penicilinas, AAS, AINEs, Sulfas e Opioides).
+  - **Dimensão 3 — Contraindicação Clínica × CID-10/Sintomas:** Alerta contra PDE-5 em dor torácica/taquiarritmia, Betabloqueadores em Asma/DPOC e AINEs em Doença Renal Crônica ou úlcera ativa.
+  - **Dimensão 4 — Duplicidade Terapêutica & Posologia Inteligente:** Sinaliza fármacos duplicados da mesma classe e sugere dose, via, frequência e diluição padrão hospitalar.
 
 ---
 
