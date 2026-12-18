@@ -1,6 +1,6 @@
 # Health Nexus — Sistema de Gestão Hospitalar
 
-**Versão:** `2.9.44`  
+**Versão:** `2.9.45`  
 **Status:** Em produção  
 **Última atualização:** Dezembro 2026
 
@@ -26,6 +26,11 @@ O **Health Nexus** integra inteligência clínica diretamente nos momentos crít
 ---
 
 ## 📘 Documentação & Manual do Usuário
+
+- 🔒 **Hardening de Segurança, Autenticação JWT no Servidor & Proteção de Sincronização (v2.9.45):**
+  1. **Login Autoritativo com JWT HS256 (`POST /api/auth/login`):** Validação de credenciais diretamente no servidor contra o Turso com assinatura JWT (`HS256`, expiração de 12h) e comparação em tempo constante (`timingSafeEqual` / `bcrypt`).
+  2. **Proteção Obrigatória em `/api/turso`:** Leitura e gravação da base em nuvem agora exigem `Authorization: Bearer <JWT válido>`, bloqueando acessos anônimos com `401 Unauthorized` (mantendo apenas o heartbeat leve `?status=1`).
+  3. **Zero Segredos no Código-Fonte:** Remoção integral de tokens Turso e senhas hardcoded do repositório, proteção de arquivos de credenciais no `.gitignore`, restrição de CORS via `CORS_ALLOWED_ORIGINS` e aprovação obrigatória pelo Master para novos cadastros.
 
 - 🤖 **Guia de Fluxo com IA Clínica (Nexus AI), Ações Diretas com Nome Completo & Pacote Completo de Manuais (v2.9.44):**
   1. **Priorização Inteligente na Central de Exames (SADT):** O Guia de Fluxo analisa a fila de exames pendentes e destaca o paciente de maior risco (Emergência > Urgente > Rotina) e maior tempo de espera, exibindo o nome completo e abrindo o modal de digitação de laudo com 1 clique.
