@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import { createClient } from '@libsql/client';
+import { verifyUserPassword, signAuthToken, verifyBearerRequest } from '../api/_auth.js';
 
 const app = express();
 
@@ -130,7 +131,55 @@ app.post('/api/broadcast', (req, res) => {
   return res.json({ success: true, message: `Evento ${type} transmitido.` });
 });
 
-// Endpoint de sincronização (simula api/turso.js)
+// Endpoint de Autenticação no Servidor (emite JWT real HS256 validando credenciais no Turso)
+app.post('/api/auth/login', async (req, res) => {
+  if (!tursoClient) {
+    return res.status(503).json({ success: false, offline: true, message: 'Servidor de autenticação em nuvem não configurado.' });
+  }
+  const { username, password } = req.body || {};
+  let cleanInput = String(username || '').replace('@', '').toLowerCase().trim();
+  if (cleanInput === 'mazzarowyk') cleanInput = 'mazzarowysk';
+  const providedPassword = String(password || '').trim();
+
+  if (!cleanInput || !providedPassword) {
+    return res.status(400).json({ success: false, message: 'Informe usuário e senha.' });
+  }
+
+  try {
+    const result = await executeTursoWithRetry(() => tursoClient.execute({
+      sql: 'SELECT dados_json FROM ocz_sync WHERE id = ?',
+      args: ['main']
+    }));
+    const row = result?.rows?.[0];
+    if (!row || !row.dados_json) {
+      return res.status(401).json({ success: false, message: 'Usuário ou senha inválidos.' });
+    }
+    const parsed = JSON.parse(row.dados_json);
+    const users = Array.isArray(parsed?.users) ? parsed.users : [];
+    const user = users.find(u => (u?.username || '').replace('@', '').toLowerCase().trim() === cleanInput);
+
+    if (!user) {
+      return res.status(401).json({ success: false, message: 'Usuário ou senha inválidos.' });
+    }
+    if (user.status === 'Pendente') {
+      return res.status(403).json({ success: false, message: 'Cadastro pendente de aprovação pelo Usuário Master.' });
+    }
+
+    const isValid = await verifyUserPassword(providedPassword, user.password || user.password_hash);
+    if (!isValid) {
+      return res.status(401).json({ success: false, message: 'Usuário ou senha inválidos.' });
+    }
+
+    const { password: _p, password_hash: _ph, ...safeUser } = user;
+    const token = signAuthToken(safeUser);
+    return res.status(200).json({ success: true, token, user: safeUser });
+  } catch (err) {
+    console.error('[Backend Auth Login] Erro:', err?.message || err);
+    return res.status(500).json({ success: false, message: 'Erro interno ao autenticar.' });
+  }
+});
+
+// Endpoint de sincronização (espelha api/turso.js com proteção JWT)
 app.all('/api/turso', async (req, res) => {
   if (!tursoClient) {
     return res.status(503).json({ success: false, updated_at: 0, offline: true, error: 'Configuração do Turso ausente.' });
@@ -155,12 +204,21 @@ app.all('/api/turso', async (req, res) => {
     }));
     const currentSync = result && result.rows ? result.rows[0] : null;
 
-    // Status (Heartbeat)
+    // Status (Heartbeat público leve — sem dados sensíveis)
     if (method === 'GET' && (req.url.includes('status') || req.query.status === '1')) {
       return res.status(200).json({ 
         success: true,
         offline: false,
         updated_at: currentSync ? Number(currentSync.updated_at) : 0 
+      });
+    }
+
+    // Proteção JWT obrigatória para leitura/escrita dos dados
+    const authPayload = verifyBearerRequest(req);
+    if (!authPayload) {
+      return res.status(401).json({
+        success: false,
+        error: 'Autenticação obrigatória. Faça login para sincronizar com a nuvem.'
       });
     }
 

@@ -589,13 +589,16 @@ export function renderSettingsTab(contentArea) {
           // 4. Sincronização direta e autoritativa com a Nuvem Turso
           let cloudUpdated = false;
 
-          // Tentativa A: Proxy Vercel
+          // Tentativa A: Proxy Vercel com JWT Bearer
           try {
             const controller = new AbortController();
             const timeoutId = setTimeout(() => controller.abort(), 12000);
+            const authToken = (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('hn_token')) || '';
+            const headers = { 'Content-Type': 'application/json' };
+            if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
             const res = await fetch('/api/turso?sync=1', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers,
               body: JSON.stringify({ dados_json: cleanJson, config_json: cleanConfig }),
               signal: controller.signal
             });

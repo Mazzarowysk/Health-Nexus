@@ -105,60 +105,71 @@ export const apiFetch = async (url, options = {}) => {
       let cleanInput = (body.username || '').replace('@', '').toLowerCase().trim();
       if (cleanInput === 'mazzarowyk') cleanInput = 'mazzarowysk';
 
-      let users = localDB.list('users') || [];
-      let user = users.find(u => (u.username || '').replace('@', '').toLowerCase().trim() === cleanInput);
-      
-      // Fallback: se não encontrou localmente, tenta buscar versão da nuvem
-      if (!user) {
-        try {
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 1200);
-          const res = await fetch('/api/turso', { signal: controller.signal });
-          clearTimeout(timeoutId);
-          if (res.ok) {
-            const cloudPayload = await res.json();
-            if (cloudPayload && cloudPayload.dados_json && cloudPayload.dados_json !== '{}') {
-              localDB.overwriteLocal(cloudPayload);
-              users = localDB.list('users') || [];
-              user = users.find(u => (u.username || '').replace('@', '').toLowerCase().trim() === cleanInput);
-            }
+      // 1. Tenta autenticação autoritativa no servidor (emite JWT HS256 real validado contra o Turso)
+      let serverHandled = false;
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 4000);
+        const serverRes = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: cleanInput, password: (body.password || '').trim() }),
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+
+        if (serverRes.ok) {
+          const serverPayload = await serverRes.json();
+          if (serverPayload && serverPayload.token && serverPayload.user) {
+            responseData = { token: serverPayload.token, user: serverPayload.user };
+            serverHandled = true;
           }
-        } catch (e) {}
+        } else if (serverRes.status === 401 || serverRes.status === 403 || serverRes.status === 400) {
+          const errPayload = await serverRes.json().catch(() => ({}));
+          status = serverRes.status;
+          responseData = { message: errPayload.message || 'Usuário ou senha inválidos.' };
+          serverHandled = true;
+        }
+      } catch (_) {
+        // Servidor indisponível / modo offline — segue para autenticação local de contingência
       }
 
-      if (user) {
-        if (user.status === 'Pendente') {
-          status = 403;
-          responseData = { message: 'Cadastro pendente de aprovação pelo Usuário Master.' };
-        } else {
-          const providedPassword = (body.password || '').trim();
-          const storedPassword = (user.password || '').trim();
-          const hashedProvided = localDB.hashPassword ? localDB.hashPassword(providedPassword) : providedPassword;
+      if (!serverHandled) {
+        let users = localDB.list('users') || [];
+        let user = users.find(u => (u.username || '').replace('@', '').toLowerCase().trim() === cleanInput);
 
-          // Validação estrita contra a senha armazenada (hash ou legado migrado) — sem dicionário hardcoded de senhas pessoais
-          const matchesStored = Boolean(
-            storedPassword && (
-              providedPassword === storedPassword ||
-              hashedProvided === storedPassword
-            )
-          );
-
-          const isPasswordCorrect = matchesStored;
-
-          if (isPasswordCorrect) {
-            const { password: _omittedPassword, ...safeUser } = user;
-            const sessionToken = localDB.hashPassword
-              ? `hn_jwt_${localDB.hashPassword(`${safeUser.id || ''}::${safeUser.username || ''}::${safeUser.role || ''}`)}`
-              : 'mock-jwt-token';
-            responseData = { token: sessionToken, user: safeUser };
+        if (user) {
+          if (user.status === 'Pendente') {
+            status = 403;
+            responseData = { message: 'Cadastro pendente de aprovação pelo Usuário Master.' };
           } else {
-            status = 401;
-            responseData = { message: 'Senha incorreta. Verifique suas credenciais.' };
+            const providedPassword = (body.password || '').trim();
+            const storedPassword = (user.password || '').trim();
+            const hashedProvided = localDB.hashPassword ? localDB.hashPassword(providedPassword) : providedPassword;
+
+            // Validação estrita contra a senha armazenada (hash ou legado migrado)
+            const matchesStored = Boolean(
+              storedPassword && (
+                providedPassword === storedPassword ||
+                hashedProvided === storedPassword
+              )
+            );
+
+            if (matchesStored) {
+              const { password: _omittedPassword, ...safeUser } = user;
+              const sessionToken = localDB.hashPassword
+                ? `hn_jwt_${localDB.hashPassword(`${safeUser.id || ''}::${safeUser.username || ''}::${safeUser.role || ''}`)}`
+                : 'mock-jwt-token';
+              responseData = { token: sessionToken, user: safeUser };
+            } else {
+              status = 401;
+              responseData = { message: 'Senha incorreta. Verifique suas credenciais.' };
+            }
           }
+        } else {
+          status = 401;
+          responseData = { message: 'Usuário não encontrado' };
         }
-      } else {
-        status = 401;
-        responseData = { message: 'Usuário não encontrado' };
       }
     } 
     else if (url.includes('/api/auth/register')) {

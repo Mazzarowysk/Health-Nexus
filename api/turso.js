@@ -1,4 +1,5 @@
 import { createClient } from '@libsql/client';
+import { verifyBearerRequest } from './_auth.js';
 
 const executeWithRetry = async (fn, retries = 2, delayMs = 600) => {
   let lastError = null;
@@ -59,12 +60,21 @@ export default async function handler(req, res) {
     }));
     const currentSync = result && result.rows ? result.rows[0] : null;
 
-    // GET /api/turso?status=1 (Heartbeat rápido)
+    // GET /api/turso?status=1 (Heartbeat público leve — retorna apenas timestamp, sem dados sensíveis)
     if (method === 'GET' && (req.url.includes('status') || req.query?.status === '1')) {
       return res.status(200).json({ 
         success: true,
         offline: false,
         updated_at: currentSync ? Number(currentSync.updated_at) : 0 
+      });
+    }
+
+    // Proteção JWT obrigatória para leitura/escrita dos dados clínicos e administrativos
+    const authPayload = verifyBearerRequest(req);
+    if (!authPayload) {
+      return res.status(401).json({
+        success: false,
+        error: 'Autenticação obrigatória. Faça login para sincronizar com a nuvem.'
       });
     }
 

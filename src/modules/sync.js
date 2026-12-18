@@ -447,13 +447,16 @@ export class SyncManager {
       let success = false;
       let newUpdatedAt = Date.now();
 
-      // Tentativa 1: Via Endpoint Proxy da Vercel / Express (timeout ágil de 2.5s para não travar a UI)
+      // Tentativa 1: Via Endpoint Proxy da Vercel / Express com JWT Bearer (timeout ágil de 2.5s)
       try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 2500);
+        const authToken = (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('hn_token')) || '';
+        const headers = { 'Content-Type': 'application/json' };
+        if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
         const res = await fetch('/api/turso?sync=1', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify({ dados_json, config_json }),
           signal: controller.signal
         });
@@ -518,11 +521,13 @@ export class SyncManager {
     try {
       let payload = null;
 
-      // Tentativa 1: Endpoint Proxy (timeout ágil de 2.5s)
+      // Tentativa 1: Endpoint Proxy com JWT Bearer (timeout ágil de 2.5s)
       try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 2500);
-        const res = await fetch('/api/turso', { signal: controller.signal });
+        const authToken = (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('hn_token')) || '';
+        const headers = authToken ? { 'Authorization': `Bearer ${authToken}` } : {};
+        const res = await fetch('/api/turso', { headers, signal: controller.signal });
         clearTimeout(timeoutId);
         if (res.ok) {
           const body = await res.json();
