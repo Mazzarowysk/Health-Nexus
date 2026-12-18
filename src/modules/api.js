@@ -135,32 +135,15 @@ export const apiFetch = async (url, options = {}) => {
           const storedPassword = (user.password || '').trim();
           const hashedProvided = localDB.hashPassword ? localDB.hashPassword(providedPassword) : providedPassword;
 
-          // Contas institucionais protegidas que não aceitam senha genérica '123456'
-          const accountSpecificPasswords = {
-            mazzarowysk: ['T@zm4n1c0054180', 'Health@2026', 'health@2026'],
-            admin: ['admin123', 'healthnexus2026', 'Health@2026'],
-            bcoltri: ['bcoltritupa'],
-            ffacco: ['caliope'],
-            pforte: ['pfortesantos'],
-            silviacwb: ['silvia2013'],
-            ljordao: ['manobraw'],
-            medico123: ['medico123', '123456', 'Health@2026']
-          };
-
-          const isProtectedAccount = Object.prototype.hasOwnProperty.call(accountSpecificPasswords, cleanInput) && cleanInput !== 'medico123';
-          const specificAllowed = accountSpecificPasswords[cleanInput] || [];
-          const demoFallbackPasswords = ['Health@2026', 'health@2026', '123456'];
-
+          // Validação estrita contra a senha armazenada (hash ou legado migrado) — sem dicionário hardcoded de senhas pessoais
           const matchesStored = Boolean(
             storedPassword && (
               providedPassword === storedPassword ||
               hashedProvided === storedPassword
             )
           );
-          const matchesSpecific = specificAllowed.includes(providedPassword);
-          const matchesDemoFallback = !isProtectedAccount && !storedPassword && demoFallbackPasswords.includes(providedPassword);
 
-          const isPasswordCorrect = matchesStored || matchesSpecific || matchesDemoFallback;
+          const isPasswordCorrect = matchesStored;
 
           if (isPasswordCorrect) {
             const { password: _omittedPassword, ...safeUser } = user;
@@ -186,9 +169,8 @@ export const apiFetch = async (url, options = {}) => {
       if (existingUser) {
         status = 400; responseData = { message: 'Nome de usuário já existe' };
       } else {
-        const isAdminKeyValid = body.masterKey === 'admin123' || body.masterKey === 'healthnexus2026';
-        let statusStr = 'Pendente';
-        if (isAdminKeyValid) statusStr = 'Ativo';
+        // Novos cadastros ficam sempre pendentes de aprovação por um Usuário Master autenticado (sem chave hardcoded no cliente)
+        const statusStr = 'Pendente';
         
         const newUser = {
           name: body.name,

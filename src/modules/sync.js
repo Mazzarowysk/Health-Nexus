@@ -6,12 +6,7 @@ import * as localDB from '../localDB.js';
 import { state } from '../state.js';
 import { showToast, showCustomAlert } from './ui.js';
 
-// Vault padrão de contingência para conexões diretas (navegador ou Vercel sem proxy backend)
-const DEFAULT_TURSO_DIRECT = {
-  u: 'https://health-nexus-mazzarowysk.aws-us-east-1.turso.io/v2/pipeline',
-  t: 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3ODYxNDU1NTgsImlkIjoiMDE5Zjc1YmYtMTUwMS03YmMyLTlkYTQtZTA1ZGIxMzdiYjEyIiwia2lkIjoiU0RZWEtINkIzZWg1b3JtRDBPRXpUbmhUaGpFMllXRXJxbjhCNVFnSmVLZyIsInJpZCI6Ijg4YTY2NjM0LTM3YWQtNGEyZC04ZmUxLTFmYjM3ZDAxNGE4YiJ9.teLr9MEIIXvjkOJh_nUWWaGwJuF0vnFwaMdUsyQLQba1kLOP30ziYQJkCWDDbADYl74zhYLujOwdr0Gg5EWoAg'
-};
-
+// Credenciais diretas somente se configuradas pelo usuário localmente (sem token hardcoded no código-fonte)
 const getDirectTursoCredentials = () => {
   const customUrl = (typeof localStorage !== 'undefined' && localStorage.getItem('turso_custom_url')) || '';
   const customToken = (typeof localStorage !== 'undefined' && localStorage.getItem('turso_custom_token')) || '';
@@ -19,7 +14,7 @@ const getDirectTursoCredentials = () => {
     const directUrl = customUrl.replace(/^libsql:\/\//i, 'https://').replace(/\/$/, '') + '/v2/pipeline';
     return { url: directUrl, token: customToken };
   }
-  return { url: DEFAULT_TURSO_DIRECT.u, token: DEFAULT_TURSO_DIRECT.t };
+  return { url: '', token: '' };
 };
 
 // Helper para formatação de datas pt-BR (ex: 20/07/2026, 16:06:49)

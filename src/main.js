@@ -6414,7 +6414,7 @@ function renderAppStructure() {
           </p>
           <div class="form-group">
             <label for="sign-password">Senha do Profissional</label>
-            <input type="password" id="sign-password" class="form-input" placeholder="Digite sua senha (admin123)">
+            <input type="password" id="sign-password" class="form-input" placeholder="Digite sua senha">
           </div>
         </div>
         <div class="modal-footer">

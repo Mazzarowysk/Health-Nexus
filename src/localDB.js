@@ -150,14 +150,12 @@ function ensureTable(db, table) {
     modified = true;
   }
   
-  // Seed padrão garantido para usuários essenciais do sistema e corpo clínico
+  // Seed padrão de demonstração (sem credenciais reais ou pessoais expostas no código)
   if (table === 'users') {
     const coreSystemUsers = [
-      { id: 'USR-MAZZAROWYSK', name: 'Marcelo Mazaro', username: 'mazzarowysk', role: 'Master', password: hashPassword('T@zm4n1c0054180'), status: 'Ativo' },
-      { id: 'USR-BCOLTRI', name: 'Breno Coltri', username: 'bcoltri', role: 'Desenvolvedor', password: hashPassword('bcoltritupa'), status: 'Ativo' },
-      { id: 'USR-ADMIN', name: 'Administrador Hospitalar', username: 'admin', role: 'Administrador', password: hashPassword('admin123'), status: 'Ativo' },
-      { id: 'USR-FFACCO', name: 'Franciele Facco de Carvalho', username: 'ffacco', role: 'Desenvolvedor', password: hashPassword('caliope'), status: 'Ativo' },
-      { id: 'USR-PFORTE', name: 'Dra. Paula Forte', username: 'pforte', role: 'Médico', password: hashPassword('pfortesantos'), status: 'Ativo' }
+      { id: 'USR-DEMO-ADMIN', name: 'Administrador Demo', username: 'admin', role: 'Master', password: hashPassword('demo@2026'), status: 'Ativo' },
+      { id: 'USR-DEMO-MED', name: 'Médico Plantonista Demo', username: 'medico.demo', role: 'Médico', password: hashPassword('demo@2026'), status: 'Ativo' },
+      { id: 'USR-DEMO-ENF', name: 'Enfermeiro Triagem Demo', username: 'enfermagem.demo', role: 'Enfermeiro', password: hashPassword('demo@2026'), status: 'Ativo' }
     ];
 
     if (db[table].length === 0) {
@@ -169,11 +167,11 @@ function ensureTable(db, table) {
       });
       modified = true;
     } else {
-      // Garante apenas o usuário Master fundador (mazzarowysk) caso a tabela já exista
-      const masterUser = coreSystemUsers.find(u => u.username === 'mazzarowysk');
-      if (masterUser && !db[table].some(u => u.username === 'mazzarowysk')) {
+      // Garante um administrador padrão caso a tabela exista sem nenhum Master/Admin ativo
+      const hasMaster = db[table].some(u => u && (u.role === 'Master' || u.role === 'Administrador'));
+      if (!hasMaster) {
         db[table].push({
-          ...masterUser,
+          ...coreSystemUsers[0],
           created_at: new Date().toISOString()
         });
         modified = true;
@@ -474,33 +472,25 @@ export function clear() {
   const savedSettings = db.settings || [];
   const savedSessions = db.user_sessions || [];
 
-  // Preservar usuários principais do sistema:
-  const coreUsernames = ['mazzarowysk', 'bcoltri', 'admin', 'ffacco', 'pforte'];
+  // Preservar usuários cadastrados reais (removendo apenas mocks em lote)
   const defaultCoreUsers = [
-    { id: 'USR-MAZZAROWYSK', name: 'Marcelo Mazaro', username: 'mazzarowysk', role: 'Master', password: hashPassword('T@zm4n1c0054180'), status: 'Ativo' },
-    { id: 'USR-BCOLTRI', name: 'Breno Coltri', username: 'bcoltri', role: 'Desenvolvedor', password: hashPassword('bcoltritupa'), status: 'Ativo' },
-    { id: 'USR-ADMIN', name: 'Administrador Hospitalar', username: 'admin', role: 'Administrador', password: hashPassword('admin123'), status: 'Ativo' },
-    { id: 'USR-FFACCO', name: 'Franciele Facco de Carvalho', username: 'ffacco', role: 'Desenvolvedor', password: hashPassword('caliope'), status: 'Ativo' },
-    { id: 'USR-PFORTE', name: 'Dra. Paula Forte', username: 'pforte', role: 'Médico', password: hashPassword('pfortesantos'), status: 'Ativo' }
+    { id: 'USR-DEMO-ADMIN', name: 'Administrador Demo', username: 'admin', role: 'Master', password: hashPassword('demo@2026'), status: 'Ativo' }
   ];
 
   // Filtrar rigorosamente médicos e enfermeiros criados em lote pelo mock generator (ignorando maiúsculas/minúsculas)
   const preservedUsers = rawUsers.filter(u => {
     if (!u) return false;
     const un = (u.username || '').toLowerCase().trim();
-    if (coreUsernames.includes(un)) return true;
     const uid = (u.id || '').toLowerCase().trim();
     if (uid.startsWith('usr-doc') || uid.startsWith('usr-nur')) return false;
     if (un.startsWith('dr.') || un.startsWith('dra.') || un.startsWith('enf.')) return false;
     return true;
   });
 
-  // Assegurar que as 5 contas principais do sistema existam obrigatoriamente
-  defaultCoreUsers.forEach(core => {
-    if (!preservedUsers.some(u => (u.username || '').toLowerCase().trim() === core.username)) {
-      preservedUsers.push(core);
-    }
-  });
+  // Garante ao menos uma conta Master/Admin caso a base fique sem usuários administrativos
+  if (!preservedUsers.some(u => u && (u.role === 'Master' || u.role === 'Administrador'))) {
+    preservedUsers.push(defaultCoreUsers[0]);
+  }
 
   const emptyDB = {
     settings: savedSettings,
