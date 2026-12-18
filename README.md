@@ -381,7 +381,6 @@ O **Health Nexus** integra inteligência clínica diretamente nos momentos crít
 - ☁️ **Sincronização em Nuvem de Alta Disponibilidade (Dual-Pipeline):** Sincronização atômica e resiliente entre navegadores e Turso Cloud LibSQL com fallback direto HTTP, timeout de 15s, retentativas automáticas e feedback de contagem de registros.
 - 📕 **Documento PDF Oficial de Impressão:** [Manual_do_Usuario_Health_Nexus.pdf](file:///c:/Health%20Nexus/Manual_do_Usuario_Health_Nexus.pdf) e [Manual_Fluxo_Operacional_Health_Nexus.pdf](file:///c:/Health%20Nexus/Manual_Fluxo_Operacional_Health_Nexus.pdf)
 - 📄 **Manual Completo em Markdown (Com Fluxogramas):** [MANUAL_DO_USUARIO_HEALTH_NEXUS.md](file:///c:/Health%20Nexus/MANUAL_DO_USUARIO_HEALTH_NEXUS.md)
-- 🔑 **Lista de Logins & Credenciais de Médicos/Enfermeiros:** [LOGINS_MEDICOS_ENFERMEIROS.txt](file:///c:/Health%20Nexus/LOGINS_MEDICOS_ENFERMEIROS.txt)
 
 ---
 

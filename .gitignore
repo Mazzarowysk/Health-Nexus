@@ -10,6 +10,9 @@ dist/
 .env.development.local
 .env.test.local
 .env.production.local
+LOGINS_MEDICOS_ENFERMEIROS.txt
+LOGINS_*.txt
+*SENHAS*.txt
 
 # Logs e Dados Temporários
 npm-debug.log*
