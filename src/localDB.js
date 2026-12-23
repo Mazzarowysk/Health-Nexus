@@ -150,12 +150,10 @@ function ensureTable(db, table) {
     modified = true;
   }
   
-  // Seed padrão de demonstração (sem credenciais reais ou pessoais expostas no código)
+  // Seed mínimo limpo: apenas 1 conta Master inicial (todas as regras RBAC de cada perfil permanecem intactas)
   if (table === 'users') {
     const coreSystemUsers = [
-      { id: 'USR-DEMO-ADMIN', name: 'Administrador Demo', username: 'admin', role: 'Master', password: hashPassword('demo@2026'), status: 'Ativo' },
-      { id: 'USR-DEMO-MED', name: 'Médico Plantonista Demo', username: 'medico.demo', role: 'Médico', password: hashPassword('demo@2026'), status: 'Ativo' },
-      { id: 'USR-DEMO-ENF', name: 'Enfermeiro Triagem Demo', username: 'enfermagem.demo', role: 'Enfermeiro', password: hashPassword('demo@2026'), status: 'Ativo' }
+      { id: 'USR-MASTER-INIT', name: 'Administrador Master', username: 'admin', role: 'Master', password: hashPassword('demo@2026'), status: 'Ativo' }
     ];
 
     if (db[table].length === 0) {
